@@ -220,6 +220,18 @@ input[type=range]{width:100%;accent-color:var(--gr)}
 .msg.u{align-self:flex-end;background:var(--navy);color:#fff;border-end-end-radius:4px}
 .msg.a{align-self:flex-start;background:var(--alt);border-end-start-radius:4px}
 .msg.a a{color:var(--gr);font-weight:700}
+.msg.think{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(110deg,var(--alt) 30%,rgba(201,162,74,.18) 50%,var(--alt) 70%);background-size:220% 100%;animation:thSh 1.6s linear infinite;border:1px solid rgba(201,162,74,.35)}
+@keyframes thSh{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.th-orb{position:relative;width:30px;height:30px;flex:none;border-radius:50%;background:conic-gradient(from 0deg,#1e5bd8,#c9a24a,#e04848,#1e5bd8);animation:thSp 1.4s linear infinite;box-shadow:0 0 14px rgba(201,162,74,.65)}
+.th-orb::after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#e9eefb 30%,#0b1f4b 100%);animation:thPu 1.1s ease-in-out infinite alternate}
+@keyframes thSp{to{transform:rotate(360deg)}}@keyframes thPu{from{transform:scale(.8)}to{transform:scale(1.05)}}
+.th-tx{font-size:14px;font-weight:700;opacity:.85;transition:opacity .25s}
+.th-dt{display:inline-flex;gap:4px;margin-inline-start:2px}.th-dt i{width:6px;height:6px;border-radius:50%;background:#c9a24a;animation:thDt 1s infinite ease-in-out}.th-dt i:nth-child(2){animation-delay:.15s}.th-dt i:nth-child(3){animation-delay:.3s}
+@keyframes thDt{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.msg.typ::after{content:"▍";color:#c9a24a;animation:thCr .8s steps(1) infinite;margin-inline-start:2px}@keyframes thCr{50%{opacity:0}}
+.msg.a.pop{animation:thIn .35s ease-out}@keyframes thIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.ai-src{display:block;font-size:11.5px;opacity:.55;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.msg.think,.th-orb,.th-orb::after,.th-dt i{animation:none}}
 .cin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .cin input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);padding:8px 14px;font-size:16px;background:var(--bg);color:var(--ink)}
 .cin button{min-width:84px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:800}
@@ -697,10 +709,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797110180"></script>
-<script src="js/cfg.js?v=1797110180"></script>
-<script src="js/db.js?v=1797110180"></script>
-<script src="js/sec.js?v=1797110180"></script>
+<script src="data/projects.js?v=1797112000"></script>
+<script src="js/cfg.js?v=1797112000"></script>
+<script src="js/db.js?v=1797112000"></script>
+<script src="js/sec.js?v=1797112000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1003,6 +1015,13 @@ FINAL: The goal is not to sell at any cost but to give correct information, buil
 const KB=()=>JSON.stringify({facts:FACTS,visitor:{goal:LEAD.goal,budget:LEAD.budget,viewingProject:CURP,loggedIn:!!(typeof USER!=="undefined"&&USER)},
  projects:P.map(p=>({code:p.code,title:p.name.en,area:p.loc.en,region:RG[p.reg][1],fromEUR:p.min||null,toEUR:p.max||null,eurPerM2:p.ppm?Math.round(p.ppm):null,available:p.nAv,total:p.nU,beds:p.beds,sizes:p.size.en,delivery:p.del.en,stage:p.stage||"unknown",goldenVisa:p.gvL.en,gvRoute:p.res,gvMinEUR:p.res!=="dev"?p.gvMin:null,energy:p.energy||null,
   units:(p.units||[]).filter(u=>u[4]==="av"||u[4]==="inq").filter(u=>u[3]).sort((a,b)=>a[3]-b[3]).slice(0,4).map(u=>[u[0],u[1],u[2],u[3],u[4]==="av"?"available":"inquiry",u[5]])}))});
+const TH={fa:["در حال بررسی سؤال شما","جستجو در پروژه‌ها و قوانین گلدن ویزا","در حال آماده‌سازی پاسخ"],en:["Reading your question","Searching projects and Golden Visa rules","Preparing your answer"]};
+function think(){const d=document.createElement("div");d.className="msg a think pop";d.innerHTML='<span class="th-orb"></span><span class="th-tx"></span><span class="th-dt"><i></i><i></i><i></i></span>';const tx=d.querySelector(".th-tx"),ph=TH[L]||TH.fa;let i=0;tx.textContent=ph[0];d._iv=setInterval(()=>{i=Math.min(i+1,ph.length-1);tx.style.opacity=0;setTimeout(()=>{tx.textContent=ph[i];tx.style.opacity=.85},250)},1100);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function unthink(d){clearInterval(d._iv);d._iv=0;d.className="msg a pop";d.innerHTML="";return d}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function typeOut(d,text){d.classList.add("typ");const parts=text.split(/(\s+)/);let out="";const sp=parts.length>160?12:parts.length>80?20:32;
+ for(let k=0;k<parts.length;k++){out+=parts[k];if(/\S/.test(parts[k])){d.textContent=out;msgs.scrollTop=msgs.scrollHeight;await wait(sp+Math.random()*sp*.8+(/[.؟?!،,:\n]$/.test(parts[k])?90:0))}}
+ d.textContent=text;d.classList.remove("typ")}
 function add(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"u":"a");d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function waSum(q){const fa=L==="fa",b=[];if(LEAD.goal)b.push((fa?"هدف: ":"Goal: ")+LEAD.goal);if(LEAD.budget)b.push((fa?"بودجه: ":"Budget: ")+LEAD.budget);if(CURP)b.push((fa?"پروژه: ":"Project: ")+CURP);b.push((fa?"سؤال: ":"Question: ")+q);return b.join(" | ")}
 function waBtn(d,q){const a=document.createElement("a");a.href=waLink(waSum(q));a.target="_blank";a.rel="noopener";a.textContent="\n→ "+s("waq");d.appendChild(a)}
@@ -1028,14 +1047,14 @@ let sampleP=null;const getS=()=>{if(!sampleP){try{sampleP=window.claude&&window.
 setTimeout(getS,0);
 let busy=false;
 async function ask(q){if(!q.trim()||busy)return;busy=true;add("user",q);{const b=budgetOf(q);if(b)LEAD.budget=money(b,"EUR")}
- const d=add("a",s("typing"));let sample=null;try{sample=await Promise.race([getS(),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){}
- if(!sample){d.textContent=s("offline")+"\n\n"+local(q);waBtn(d,q);busy=false;return}
+ const t0=Date.now(),d=think();let sample=null;try{sample=await Promise.race([getS(),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){}
+ if(!sample){const ans=local(q);await wait(Math.max(0,1300+Math.min(1500,ans.length*4)+Math.random()*500-(Date.now()-t0)));unthink(d);await typeOut(d,ans);waBtn(d,q);busy=false;return}
  const sys=`${RULES}\n\nKNOWLEDGE (verified facts and our live project database; use ONLY this for facts and projects):\n${KB()}`;
  hist.push({role:"user",content:q});
  const conv=[{role:"user",content:sys+"\n\nVisitor: "+hist[0].content},...hist.slice(1)];
- try{const r=await sample(conv,{cache:false,modelTier:"quick",onText:({text})=>{d.textContent=text;msgs.scrollTop=msgs.scrollHeight}});
-  d.textContent=r.text;hist.push({role:"assistant",content:r.text});waBtn(d,q)}
- catch(e){hist.pop();d.textContent=e&&e.code==="not_granted"?s("offline")+"\n\n"+local(q):s("err");waBtn(d,q)}
+ try{const r=await sample(conv,{cache:false,modelTier:"quick",onText:({text})=>{if(d._iv){unthink(d);d.classList.add("typ")}d.textContent=text;msgs.scrollTop=msgs.scrollHeight}});
+  if(d._iv)unthink(d);d.classList.remove("typ");d.textContent=r.text;hist.push({role:"assistant",content:r.text});waBtn(d,q)}
+ catch(e){hist.pop();if(d._iv)unthink(d);d.textContent=e&&e.code==="not_granted"?s("offline")+"\n\n"+local(q):s("err");waBtn(d,q)}
  busy=false}
 document.getElementById("cf").addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("ci");const q=i.value;i.value="";ask(q)});
 const AGOALS={fa:[["اقامت اروپا","هدفم دریافت اقامت اروپا برای خودم و خانواده است."],["سرمایه‌گذاری و درآمد یورویی","هدفم سرمایه‌گذاری و درآمد اجاره‌ای یورویی است."],["هر دو","هم اقامت می‌خواهم هم سرمایه‌گذاری."]],en:[["EU residency","My goal is European residency for me and my family."],["Investment & euro income","My goal is investment and euro rental income."],["Both","I want both residency and investment."]]};
@@ -1417,6 +1436,6 @@ apply();
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797110180"></script>
+<script src="js/edit.js?v=1797112000"></script>
 </body>
 </html>
