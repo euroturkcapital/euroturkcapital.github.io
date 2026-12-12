@@ -1313,11 +1313,11 @@ function bindForm(){
    const S=window.ETCSEC,bad=F("نام کاربری یا رمز عبور درست نیست.","Wrong username or password."),lk=sec=>aerr(F(`به‌خاطر تلاش‌های ناموفق، ورود تا ${nf(Math.ceil(sec/60))} دقیقه قفل است.`,`Too many failed attempts. Try again in ${Math.ceil(sec/60)} min.`));
    if(!un||!pw){aerr(bad);return}lS.disabled=true;
    try{
-   if(S&&S.isAdminName(un)){if(S.locked("@adm")){lk(S.locked("@adm"));return}const r=window.ETCDB?await ETCDB.adminLogin(un,pw):{err:"local"};if(!r.ok&&r.err==="local"){aerr(F("ورود مدیر فقط در نسخهٔ آنلاین سایت ممکن است.","Admin sign-in works on the online site only."));return}if(!r.ok&&(r.err==="bad"||r.err==="notadmin")){S.fail("@adm");r.sec=S.locked("@adm")}if(r.ok){acctBtn();admBtn();toast(F("ورود مدیر سایت ✓","Admin signed in ✓"));document.getElementById("lP").value="";return}r.err==="net"?aerr(F("به سرور وصل نشد (اینترنت یا فیلترینگ). ","Could not reach the server. ")+(r.msg||"")):r.err==="db"?aerr(F("ورود انجام شد ولی جدول مدیران خوانده نشد: ","Signed in but the admins table could not be read: ")+(r.msg||"")):r.err==="rate"?aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little.")):r.sec?lk(r.sec):aerr(bad);return}
+   if(S&&S.isAdminName(un)){if(S.locked("@adm")){lk(S.locked("@adm"));return}const r=window.ETCDB?await ETCDB.adminLogin(un,pw):{err:"local"};if(!r.ok&&r.err==="local"){aerr(F("ورود مدیر فقط در نسخهٔ آنلاین سایت ممکن است.","Admin sign-in works on the online site only."));return}if(!r.ok&&(r.err==="bad"||r.err==="notadmin")){S.fail("@adm");r.sec=S.locked("@adm")}if(r.ok){acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();toast(F("ورود مدیر سایت ✓ دکمهٔ «پنل ادمین» کنار دکمهٔ AI است.","Admin signed in ✓ Use the Admin panel button."));return}r.err==="net"?aerr(F("به سرور وصل نشد (اینترنت یا فیلترینگ). ","Could not reach the server. ")+(r.msg||"")):r.err==="db"?aerr(F("ورود انجام شد ولی جدول مدیران خوانده نشد: ","Signed in but the admins table could not be read: ")+(r.msg||"")):r.err==="rate"?aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little.")):r.sec?lk(r.sec):aerr(bad);return}
    if(S&&S.locked(un)){lk(S.locked(un));return}
    if(window.ETCDB&&ETCDB.cloud){const r=await ETCDB.userLogin(un,pw);
     if(!r.ok){if(r.err==="rate")aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little."));else if(S&&S.fail(un))lk(S.locked(un));else aerr(bad);return}
-    if(r.admin){S&&S.ok(un);acctBtn();admBtn();document.getElementById("lP").value="";toast(F("ورود مدیر سایت ✓ دکمهٔ «پنل ادمین» پایین صفحه است.","Admin signed in ✓ Use the Admin panel button."));return}
+    if(r.admin){S&&S.ok(un);acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();toast(F("ورود مدیر سایت ✓ دکمهٔ «پنل ادمین» کنار دکمهٔ AI است.","Admin signed in ✓ Use the Admin panel button."));return}
     S&&S.ok(un);const d=(r.profile&&r.profile.data)||{},all=ACC.all();all[un]={cloud:1,user:d.user||{name:(r.profile&&r.profile.name)||un},fav:d.fav||[],cmp:d.cmp||[],created:r.profile?String(r.profile.created_at).slice(0,10):""};ACC.put(all);ETCDB.userTouch(window.ETCDEV||"")}
    else{
    const a=ACC.all()[un];const h=a?await phash(pw,a.s,a.it):await phash(pw,"x");
@@ -1325,7 +1325,7 @@ function bindForm(){
    S&&S.ok(un);}
    }finally{lS.disabled=false}
    const gf=[...FAV];ACC.setSess(un);loadAcct(un);if(gf.length){FAV=[...new Set([...FAV,...gf])];try{localStorage.setItem("etc_fav",JSON.stringify(FAV))}catch(e){}syncAcct()}
-   AT="sug";CAT="foru";apply();toast(F(`خوش آمدید ${USER&&USER.name?USER.name.split(" ")[0]:""}`,`Welcome back ${USER&&USER.name?USER.name.split(" ")[0]:""}`))};
+   AT="sug";CAT="foru";apply();closeAcct();toast(F(`خوش آمدید ${USER&&USER.name?USER.name.split(" ")[0]:""}`,`Welcome back ${USER&&USER.name?USER.name.split(" ")[0]:""}`))};
   lS.onclick=go;document.getElementById("lP").onkeydown=e=>{if(e.key==="Enter")go()};return}
  const G=document.getElementById("uG");
  G.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;DRAFT.goals=DRAFT.goals.includes(v)?DRAFT.goals.filter(x=>x!==v):[...DRAFT.goals,v];b.classList.toggle("on")};
@@ -1344,7 +1344,7 @@ function bindForm(){
    const s=window.ETCSEC?ETCSEC.salt():Math.random().toString(36).slice(2)+Date.now().toString(36),a=ACC.all();a[un]={s,it:310000,h:await phash(pw,s,310000),created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}}
   else if(n.length<2){aerr(F("نام خود را بنویسید.","Please enter your name."));return}
   USER={...DRAFT,name:n,phone:document.getElementById("uP").value.trim(),bud:+document.getElementById("uB").value,since:USER?.since||new Date().toISOString().slice(0,10)};
-  try{localStorage.setItem("etc_user",JSON.stringify(USER))}catch(e){}syncAcct();if(isNew){CAT="foru";toast(F("حساب شما ساخته شد ✓","Account created ✓"))}AT="sug";apply()};
+  try{localStorage.setItem("etc_user",JSON.stringify(USER))}catch(e){}syncAcct();if(isNew){CAT="foru";toast(F("حساب شما ساخته شد ✓","Account created ✓"))}AT="sug";apply();if(isNew)closeAcct()};
  const x=document.getElementById("uX");if(x)x.onclick=()=>{window.ETCDB&&ETCDB.userDelete();const u=ACC.sess(),a=ACC.all();delete a[u];ACC.put(a);ACC.setSess("");USER=null;FAV=[];sel=[];try{["etc_user","etc_fav","etc_cmp"].forEach(k=>localStorage.removeItem(k))}catch(e){}CAT="all";AMODE="up";apply()}}
 function mini(p,kind){return `<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)}</small></div><button data-${kind}="${p.id}" aria-label="remove">✕</button></div>`}
 function acct(){const el=document.getElementById("drwC");

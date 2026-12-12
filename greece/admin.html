@@ -91,8 +91,29 @@ tr:hover td{background:#0e2552}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0b1f4b;font-weight:800;padding:10px 18px;border-radius:12px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .hero4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .hero4 figure{margin:0;display:grid;gap:6px}.hero4 img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;z-index:20;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px;gap:4px}
- .brand,.side .foot{display:none}.nav{display:flex;gap:4px}.nav button{white-space:nowrap;padding:8px 10px}.nav button.on{box-shadow:inset 0 -3px 0 var(--gold)}
+.nav svg{flex:none}
+.mtop{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}
+ .mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line)}.mtop b{display:flex;align-items:center;gap:8px}.mtop img{width:32px;height:32px;border-radius:50%}
+ .side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:40;flex-direction:row;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:0;border:0;border-top:1px solid var(--line);scrollbar-width:none}
+ .side::-webkit-scrollbar{display:none}
+ .brand,.side .foot{display:none}.nav{display:flex;gap:2px}
+ .nav button{flex:none;flex-direction:column;gap:2px;width:72px;padding:6px 2px;font-size:11px;text-align:center;justify-content:center;position:relative}
+ .nav button.on{box-shadow:inset 0 3px 0 var(--gold)}.nav .n{position:absolute;top:2px;inset-inline-end:10px;margin:0;font-size:10px;padding:0 5px}
+ main{padding:14px 12px 96px}.top h2{font-size:22px}.top .tools{width:100%}.tools input,.tools select{min-width:0;flex:1 1 100%}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px}.kpi b{font-size:24px}
+ .grid2{grid-template-columns:1fr}.hb div{grid-template-columns:76px 1fr 34px}
+ .scroll{overflow:visible;border:0;background:none}
+ .scroll table,.scroll tbody{display:block}.scroll thead{display:none}
+ .scroll tr{display:grid;gap:4px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+ .scroll td{display:flex;gap:10px;align-items:center;justify-content:space-between;border:0;padding:3px 0;white-space:normal;text-align:end;min-width:0}
+ .scroll td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:700;text-align:start;flex:none}
+ .scroll td.w{display:block;text-align:start;min-width:0}.scroll td.w::before{display:block;margin-bottom:2px}
+ .scroll td:empty,.scroll td.empty::before{display:none}.scroll td.empty{justify-content:center}
+ .scroll td select,.scroll td input{max-width:60%}
+ .mp{width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:16px}.mod{padding:0}
+ .ph figure,.ph img{width:calc(50vw - 30px)}.ph img{height:auto;aspect-ratio:3/2}
+ .ur{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--line);border-radius:10px}
  .ur{grid-template-columns:1fr 1fr 1fr}.dr,.fr{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -104,6 +125,7 @@ tr:hover td{background:#0e2552}
 <script src="js/cfg.js"></script>
 <script src="js/db.js"></script>
 <script src="js/sec.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.scroll td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="js/admin.js"></script>
 </body>
 </html>
