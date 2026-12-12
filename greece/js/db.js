@@ -42,8 +42,9 @@ async function adminLogin(user,pw){
  if(!cloud)return {err:"local"};
  try{const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(user),password:pw})});
   const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
-  setSess("adm",j);const a=await req("/rest/v1/admins?select=uid",{kind:"adm"});if(!a||!a.length){setSess("adm",null);return {err:"notadmin"}}
-  const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});return {ok:true}}catch(e){return {err:"net"}}}
+  setSess("adm",j);let a;try{a=await req("/rest/v1/admins?select=uid",{kind:"adm"})}catch(e){setSess("adm",null);return {err:"db",msg:e.message}}
+  if(!a||!a.length){setSess("adm",null);return {err:"notadmin"}}
+  const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});return {ok:true}}catch(e){return {err:"net",msg:String(e&&e.message||e)}}}
 function adminLogout(){setSess("adm",null);window.ETCSEC&&ETCSEC.adminOut()}
 async function list(table,{limit=1000,order="t.desc",since}={}){
  if(!cloud){if(table==="profiles"){const a=LS.get("etc_accts",{});return Object.entries(a).map(([u,v])=>({id:u,username:u,name:v.user&&v.user.name||"",phone:v.user&&v.user.phone||"",data:{fav:v.fav||[],cmp:v.cmp||[],user:v.user||null},created_at:v.created||"",last_seen:v.at?new Date(v.at).toISOString():"",last_ip:"",dev:""}))}

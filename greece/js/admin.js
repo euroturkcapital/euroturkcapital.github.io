@@ -34,7 +34,7 @@ function loginView(msg){
   const r=await DB.adminLogin(u,p);
   b.disabled=false;
   if(r.ok){SEC.ok("@adm");start();return}
-  if(r.err!=="bad"&&r.err!=="notadmin"&&DB.cloud){er.textContent=r.err==="rate"?"تلاش زیاد؛ چند دقیقه بعد امتحان کنید.":"اتصال به دیتابیس برقرار نشد.";return}
+  if(r.err!=="bad"&&r.err!=="notadmin"&&DB.cloud){er.textContent=r.err==="rate"?"تلاش زیاد؛ چند دقیقه بعد امتحان کنید.":r.err==="db"?"ورود انجام شد ولی جدول مدیران خوانده نشد (فایل SQL کامل اجرا نشده): "+(r.msg||""):"به سرور Supabase وصل نشد (اینترنت یا فیلترینگ؛ با VPN امتحان کنید). "+(r.msg||"");return}
   SEC.fail("@adm");
   er.textContent=SEC.locked("@adm")?`ورود تا ${nf(Math.ceil(SEC.locked("@adm")/60))} دقیقه قفل شد.`:r.err==="notadmin"?"این حساب دسترسی ادمین ندارد.":"ایمیل یا رمز عبور درست نیست."}}
 function authed(){return SEC.adminOn()}
