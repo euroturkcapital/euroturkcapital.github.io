@@ -263,6 +263,41 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swap{0%{opacity:0;transform:translateX(30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
+/* ===== motion pack: open / close ===== */
+.burst{position:fixed;z-index:95;left:var(--bx);top:var(--by);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;border:2px solid #c9a24a;box-shadow:0 0 18px #c9a24a,inset 0 0 10px rgba(201,162,74,.6);animation:burst .7s cubic-bezier(.2,.7,.2,1) forwards}
+.burst.b2{border-color:#4f86f7;box-shadow:0 0 14px #4f86f7;animation-delay:.08s;animation-duration:.8s}
+@keyframes burst{0%{transform:scale(.2);opacity:1}100%{transform:scale(14);opacity:0}}
+.pm:not([hidden]):not(.out) .pmp{animation:pmIn .62s cubic-bezier(.16,1,.3,1) both}
+@keyframes pmIn{0%{clip-path:circle(0% at var(--ox,50%) var(--oy,50%));transform:scale(.92);filter:blur(8px)}60%{filter:none}100%{clip-path:circle(150% at var(--ox,50%) var(--oy,50%));transform:none;filter:none}}
+.pm:not([hidden]):not(.out) .pmb>*{animation:pmItem .55s cubic-bezier(.16,1,.3,1) both}
+.pmb>*:nth-child(1){animation-delay:.12s!important}.pmb>*:nth-child(2){animation-delay:.17s!important}.pmb>*:nth-child(3){animation-delay:.22s!important}.pmb>*:nth-child(4){animation-delay:.27s!important}.pmb>*:nth-child(5){animation-delay:.32s!important}.pmb>*:nth-child(n+6){animation-delay:.37s!important}
+@keyframes pmItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pm.out .pmp{animation:pmOut .42s cubic-bezier(.7,0,.84,0) both}
+.pm.out .pmbg{animation:fadeOut .42s ease both}
+@keyframes pmOut{0%{transform:none;opacity:1}100%{transform:perspective(900px) rotateX(12deg) scale(.82) translateY(40px);opacity:0;filter:blur(6px)}}
+@media(max-width:820px){.pm:not([hidden]):not(.out) .pmp{animation:sheetUp .55s cubic-bezier(.22,1.25,.36,1) both}.pm.out .pmp{animation:sheetDown .38s cubic-bezier(.55,0,.85,.36) both}}
+@keyframes sheetUp{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes sheetDown{0%{transform:none}100%{transform:translateY(105%)}}
+@keyframes fadeOut{to{opacity:0}}
+.drw:not([hidden]):not(.out) .drwp>*{animation:pmItem .5s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
+.drw:not([hidden]) .drwp{box-shadow:-10px 0 40px rgba(0,0,0,.3),inset 3px 0 0 #c9a24a}
+.drw.out .drwbg{animation:fadeOut .38s ease both}
+.drw.out .drwp{animation:drwOut .4s cubic-bezier(.7,0,.84,0) both}
+[dir=ltr] .drw.out .drwp{animation-name:drwOutL}
+@keyframes drwOut{to{transform:translateX(-105%) skewX(4deg);opacity:.4}}
+@keyframes drwOutL{to{transform:translateX(105%) skewX(-4deg);opacity:.4}}
+.toast{transition:opacity .35s,transform .5s cubic-bezier(.22,1.4,.36,1)!important;transform:translateY(-24px) scale(.9)!important;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(201,162,74,.5)}
+.toast.on{transform:none!important}
+.inst{animation:sheetUp .6s cubic-bezier(.22,1.25,.36,1) both}.inst.out{animation:instOut .4s ease-in both}
+@keyframes instOut{to{transform:translateY(140%) scale(.9);opacity:0}}
+.ctray:not([hidden]){animation:sheetUp .5s cubic-bezier(.22,1.25,.36,1) both}
+.cres:not([hidden]){animation:dropIn .3s cubic-bezier(.16,1,.3,1) both;transform-origin:top}
+@keyframes dropIn{from{opacity:0;transform:scaleY(.85) translateY(-6px)}to{opacity:1;transform:none}}
+.edx{animation:fadeIn .25s both}.edx>div{animation:pmIn .5s cubic-bezier(.16,1,.3,1) both}
+.edx.out{animation:fadeOut .28s both}.edx.out>div{animation:pmOut .3s cubic-bezier(.7,0,.84,0) both}
+.msg.u{animation:msgU .4s cubic-bezier(.22,1.3,.36,1) both}@keyframes msgU{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}.pm .pmp,.pm .pmb>*,.drw .drwp,.drw .drwp>*,.inst,.ctray,.edx,.edx>div{animation:none!important}}
+
 .pane.on,.tpane.on{animation:paneIn .55s var(--ease) both}
 .pane.on .pcol,.pane.on .vrow,.pane.on .box{animation:popIn .5s var(--ease) both}
 .pane.on .pcol:nth-child(2),.pane.on .box:nth-child(2){animation-delay:.07s}.pane.on .pcol:nth-child(3){animation-delay:.14s}
@@ -709,10 +744,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797112000"></script>
-<script src="js/cfg.js?v=1797112000"></script>
-<script src="js/db.js?v=1797112000"></script>
-<script src="js/sec.js?v=1797112000"></script>
+<script src="data/projects.js?v=1797113000"></script>
+<script src="js/cfg.js?v=1797113000"></script>
+<script src="js/db.js?v=1797113000"></script>
+<script src="js/sec.js?v=1797113000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -914,8 +949,12 @@ function csearch(){const cq=document.getElementById("cq"),r=document.getElementB
  cq.oninput=run;cq.onfocus=run;document.addEventListener("click",e=>{if(!e.target.closest(".cpick")){r.hidden=true}else if(e.target.closest("[data-cmp]"))setTimeout(run,0)})}
 /* project details sheet */
 let PM=null,PMI=0,PMF="all";
-function openP(id){PM=P.find(p=>p.id===id);if(!PM)return;CURP=PM.code;PMI=0;PMF=PM.nAv?"av":"all";const m=document.getElementById("pm");m.hidden=false;document.body.style.overflow="hidden";pmRender();m.querySelector(".pmx").focus()}
-function closeP(){document.getElementById("pm").hidden=true;document.body.style.overflow=""}
+const MO=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let LXY=[innerWidth/2,innerHeight/2];document.addEventListener("pointerdown",e=>{LXY=[e.clientX,e.clientY]},true);
+function burst(){if(MO())return;const[x,y]=LXY;["","b2"].forEach(c=>{const b=document.createElement("i");b.className="burst "+c;b.style.setProperty("--bx",x+"px");b.style.setProperty("--by",y+"px");document.body.appendChild(b);setTimeout(()=>b.remove(),950)})}
+function shut(el,ms,cb){if(!el||el.hidden||el.classList.contains("out"))return;if(MO()){el.hidden=true;cb&&cb();return}el.classList.add("out");setTimeout(()=>{el.hidden=true;el.classList.remove("out");cb&&cb()},ms||420)}
+function openP(id){PM=P.find(p=>p.id===id);if(!PM)return;CURP=PM.code;PMI=0;PMF=PM.nAv?"av":"all";const m=document.getElementById("pm");{const r=m.getBoundingClientRect();m.style.setProperty("--ox",LXY[0]+"px");m.style.setProperty("--oy",LXY[1]+"px")}m.classList.remove("out");m.hidden=false;burst();document.body.style.overflow="hidden";pmRender();m.querySelector(".pmx").focus()}
+function closeP(){const m=document.getElementById("pm");shut(m,420);document.body.style.overflow=""}
 function pmRender(){const p=PM;if(!p)return;const fv=FAV.includes(p.id),on=sel.includes(p.id);
  const us=p.units.filter(u=>PMF==="all"||u[4]===PMF);
  document.getElementById("pmC").innerHTML=`<div class="pmg"><div class="pmm"><img src="${p.imgs[PMI]}" alt="${esc(tx(p.name))}">${p.imgs.length>1?`<button class="pmn prev" data-pi="${(PMI-1+p.imgs.length)%p.imgs.length}" aria-label="prev">‹</button><button class="pmn next" data-pi="${(PMI+1)%p.imgs.length}" aria-label="next">›</button><span class="pmc ltr">${PMI+1} / ${p.imgs.length}</span>`:""}</div>
@@ -1016,7 +1055,7 @@ const KB=()=>JSON.stringify({facts:FACTS,visitor:{goal:LEAD.goal,budget:LEAD.bud
  projects:P.map(p=>({code:p.code,title:p.name.en,area:p.loc.en,region:RG[p.reg][1],fromEUR:p.min||null,toEUR:p.max||null,eurPerM2:p.ppm?Math.round(p.ppm):null,available:p.nAv,total:p.nU,beds:p.beds,sizes:p.size.en,delivery:p.del.en,stage:p.stage||"unknown",goldenVisa:p.gvL.en,gvRoute:p.res,gvMinEUR:p.res!=="dev"?p.gvMin:null,energy:p.energy||null,
   units:(p.units||[]).filter(u=>u[4]==="av"||u[4]==="inq").filter(u=>u[3]).sort((a,b)=>a[3]-b[3]).slice(0,4).map(u=>[u[0],u[1],u[2],u[3],u[4]==="av"?"available":"inquiry",u[5]])}))});
 const TH={fa:["در حال بررسی سؤال شما","جستجو در پروژه‌ها و قوانین گلدن ویزا","در حال آماده‌سازی پاسخ"],en:["Reading your question","Searching projects and Golden Visa rules","Preparing your answer"]};
-function think(){const d=document.createElement("div");d.className="msg a think pop";d.innerHTML='<span class="th-orb"></span><span class="th-tx"></span><span class="th-dt"><i></i><i></i><i></i></span>';const tx=d.querySelector(".th-tx"),ph=TH[L]||TH.fa;let i=0;tx.textContent=ph[0];d._iv=setInterval(()=>{i=Math.min(i+1,ph.length-1);tx.style.opacity=0;setTimeout(()=>{tx.textContent=ph[i];tx.style.opacity=.85},250)},1100);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function think(lg){const d=document.createElement("div");d.className="msg a think pop";d.innerHTML='<span class="th-orb"></span><span class="th-tx"></span><span class="th-dt"><i></i><i></i><i></i></span>';const tx=d.querySelector(".th-tx"),ph=TH[lg||L]||TH.fa;let i=0;tx.textContent=ph[0];d._iv=setInterval(()=>{i=Math.min(i+1,ph.length-1);tx.style.opacity=0;setTimeout(()=>{tx.textContent=ph[i];tx.style.opacity=.85},250)},1100);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function unthink(d){clearInterval(d._iv);d._iv=0;d.className="msg a pop";d.innerHTML="";return d}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function typeOut(d,text){d.classList.add("typ");const parts=text.split(/(\s+)/);let out="";const sp=parts.length>160?12:parts.length>80?20:32;
@@ -1047,8 +1086,8 @@ let sampleP=null;const getS=()=>{if(!sampleP){try{sampleP=window.claude&&window.
 setTimeout(getS,0);
 let busy=false;
 async function ask(q){if(!q.trim()||busy)return;busy=true;add("user",q);{const b=budgetOf(q);if(b)LEAD.budget=money(b,"EUR")}
- const t0=Date.now(),d=think();let sample=null;try{sample=await Promise.race([getS(),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){}
- if(!sample){const ans=local(q);await wait(Math.max(0,1300+Math.min(1500,ans.length*4)+Math.random()*500-(Date.now()-t0)));unthink(d);await typeOut(d,ans);waBtn(d,q);busy=false;return}
+ const qL=/[\u0600-\u06FF]/.test(q)?"fa":/[a-z]/i.test(q)?"en":L;const t0=Date.now(),d=think(qL);let sample=null;try{sample=await Promise.race([getS(),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){}
+ if(!sample){const L0=L;let ans;L=qL;try{ans=local(q)}finally{L=L0}await wait(Math.max(0,1300+Math.min(1500,ans.length*4)+Math.random()*500-(Date.now()-t0)));unthink(d);await typeOut(d,ans);waBtn(d,q);busy=false;return}
  const sys=`${RULES}\n\nKNOWLEDGE (verified facts and our live project database; use ONLY this for facts and projects):\n${KB()}`;
  hist.push({role:"user",content:q});
  const conv=[{role:"user",content:sys+"\n\nVisitor: "+hist[0].content},...hist.slice(1)];
@@ -1296,8 +1335,8 @@ function admView(el){const nm=admName(),em=window.ETCDB?ETCDB.adminEmail():"";
  document.getElementById("avEd").onclick=()=>{closeAcct();const b=document.getElementById("edT");if(b&&!b.classList.contains("on"))b.click()};
  document.getElementById("avS").onclick=()=>{try{localStorage.setItem("etc_admname",document.getElementById("avN").value.trim())}catch(e){}acctBtn();admView(el);toast(F("ذخیره شد ✓","Saved ✓"))};
  document.getElementById("avO").onclick=()=>{window.ETCDB&&ETCDB.adminLogout();window.ETCSEC&&ETCSEC.adminOut();const b=document.getElementById("edT");if(b&&b.classList.contains("on"))b.click();admBtn();acctBtn();AMODE="in";acct();toast(F("از حساب مدیر خارج شدید","Signed out of admin"))}}
-function openAcct(){document.getElementById("drw").hidden=false;acct();document.body.style.overflow="hidden"}
-function closeAcct(){document.getElementById("drw").hidden=true;document.body.style.overflow=""}
+function openAcct(){const w=document.getElementById("drw");w.classList.remove("out");w.hidden=false;burst();acct();document.body.style.overflow="hidden"}
+function closeAcct(){shut(document.getElementById("drw"),400);document.body.style.overflow=""}
 document.getElementById("acctBtn").onclick=openAcct;
 document.getElementById("drw").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeAcct()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("drw").hidden)closeAcct()});
@@ -1430,12 +1469,12 @@ apply();
  .inst .ix{border:0;background:none;color:#fff;font-size:20px;cursor:pointer;padding:4px 6px}.inst svg{vertical-align:-4px}@media(min-width:901px){.inst{bottom:24px;left:auto;right:24px}}`;document.head.appendChild(st);
  const SH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
  function show(html,act){if(document.querySelector(".inst"))return;const d=document.createElement("div");d.className="inst";d.setAttribute("role","dialog");d.innerHTML=`<img src="img/app192.png" alt=""><div>${html}</div>${act?`<button class="ib" type="button">${fa()?"نصب":"Install"}</button>`:""}<button class="ix" type="button" aria-label="close">✕</button>`;document.body.appendChild(d);
-  d.querySelector(".ix").onclick=()=>{try{localStorage.setItem("etc_inst_x",String(Date.now()))}catch(e){}d.remove()};const b=d.querySelector(".ib");if(b)b.onclick=async()=>{d.remove();if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null}}}
+  const go=()=>{d.classList.add("out");setTimeout(()=>d.remove(),400)};d.querySelector(".ix").onclick=()=>{try{localStorage.setItem("etc_inst_x",String(Date.now()))}catch(e){}go()};const b=d.querySelector(".ib");if(b)b.onclick=async()=>{go();if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null}}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;setTimeout(()=>show(fa()?"<b>اپلیکیشن EuroTurk Capital</b><small>سایت را مثل یک اپ روی گوشی نصب کنید</small>":"<b>EuroTurk Capital app</b><small>Install the site as an app</small>",true),6000)});
  if(safari)setTimeout(()=>show(fa()?`<b>نصب اپلیکیشن روی آیفون</b><small>دکمهٔ اشتراک‌گذاری ${SH} پایین Safari را بزنید، بعد «Add to Home Screen».</small>`:`<b>Install on iPhone</b><small>Tap Share ${SH} in Safari, then “Add to Home Screen”.</small>`,false),6000);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797112000"></script>
+<script src="js/edit.js?v=1797113000"></script>
 </body>
 </html>

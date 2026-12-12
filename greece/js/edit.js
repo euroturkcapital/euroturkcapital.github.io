@@ -27,7 +27,7 @@ let ON=false,TXT=null,MAP=null;
 const site=()=>X.SITE;
 async function saveSite(){try{await DB.kvSet("site",JSON.parse(JSON.stringify(site())));X.toast("ذخیره شد ✓ برای همهٔ بازدیدکننده‌ها");return true}catch(e){X.toast("ذخیره نشد: "+e.message);return false}}
 function modal(h){const d=document.createElement("div");d.className="edx";d.innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;document.body.appendChild(d);
- d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))d.remove()});const f=d.querySelector("textarea,input");f&&f.focus();return d}
+ d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))(d.classList.add("out"),setTimeout(()=>d.remove(),300))});const f=d.querySelector("textarea,input");f&&f.focus();return d}
 /* ---- texts ---- */
 async function loadTxt(){if(TXT)return;try{TXT=await (await fetch("data/texts.json")).json()}catch(e){TXT=[]}}
 function buildMap(){const L=X.lang(),o=(site().t)||{};MAP=new Map();
@@ -42,8 +42,8 @@ function editText(kind,k){const x=TXT.find(t=>t.kind===kind&&t.k===k)||{fa:k,en:
  const d=modal(`<h3>ویرایش نوشته</h3><label>فارسی<textarea rows="3" id="eFa">${E(c.fa||x.fa||"")}</textarea></label><label>English<textarea rows="3" id="eEn" dir="ltr">${E(c.en||x.en||"")}</textarea></label>
  <div class="row"><button class="b g" id="eS">ذخیره</button>${c.fa||c.en?`<button class="b r" id="eR">برگرداندن متن اصلی</button>`:""}<button class="b" data-x>انصراف</button></div>`);
  d.querySelector("#eS").onclick=async()=>{const fa=d.querySelector("#eFa").value.trim(),en=d.querySelector("#eEn").value.trim();const v={};if(fa&&fa!==x.fa)v.fa=fa;if(en&&en!==x.en)v.en=en;
-  if(v.fa||v.en)o[kind][k]=v;else delete o[kind][k];if(await saveSite()){d.remove();refresh()}};
- const r=d.querySelector("#eR");if(r)r.onclick=async()=>{delete o[kind][k];if(await saveSite()){d.remove();refresh()}}}
+  if(v.fa||v.en)o[kind][k]=v;else delete o[kind][k];if(await saveSite()){(d.classList.add("out"),setTimeout(()=>d.remove(),300));refresh()}};
+ const r=d.querySelector("#eR");if(r)r.onclick=async()=>{delete o[kind][k];if(await saveSite()){(d.classList.add("out"),setTimeout(()=>d.remove(),300));refresh()}}}
 /* ---- projects ---- */
 function projEdit(code){const rec=(window.GRD||[]).find(p=>p.code===code);if(!rec)return;const p=JSON.parse(JSON.stringify(rec));let imgs=[...(p.img||[])];const IMG=x=>/^(https?:|data:)/.test(x)?x:"img/p/"+x;
  const d=modal(`<h3>ویرایش ${E(code)}</h3><p class="hint">نام واقعی پروژه، سازنده، آدرس یا خیابان را وارد نکنید.</p>
@@ -61,15 +61,15 @@ function projEdit(code){const rec=(window.GRD||[]).find(p=>p.code===code);if(!re
   const upd={...p,fa:g("#pFa"),en:g("#pEn")||p.en,area:g("#pAr"),areaEn:g("#pAe"),min:+g("#pMin")||0,max:+g("#pMax")||+g("#pMin")||0,del:g("#pDl"),delEn:g("#pDe"),img:imgs};
   const kv=DB.kvCache(),o=kv.pov||{edit:{},add:[],del:[]};o.edit=o.edit||{};o.add=o.add||[];
   if(o.add.some(x=>x.code===code))o.add=o.add.map(x=>x.code===code?upd:x);else o.edit[code]=upd;
-  try{await DB.kvSet("pov",o);X.toast("ذخیره شد ✓");d.remove();reloadKeep()}catch(e){X.toast("ذخیره نشد: "+e.message)}}}
+  try{await DB.kvSet("pov",o);X.toast("ذخیره شد ✓");(d.classList.add("out"),setTimeout(()=>d.remove(),300));reloadKeep()}catch(e){X.toast("ذخیره نشد: "+e.message)}}}
 function shrink(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
  c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b?new File([b],"photo.jpg",{type:"image/jpeg"}):f),"image/jpeg",.82)};im.onerror=()=>res(f);im.src=u})}
 /* ---- hero photo ---- */
 function heroEdit(){const i=X.slideIdx?X.slideIdx():0;const sl=document.querySelectorAll("#slides>div");
  const d=modal(`<h3>عکس اسلاید ${i+1} صفحهٔ اول</h3><div class="ph"><figure style="width:100%"><img style="width:100%;height:auto;aspect-ratio:16/9" src="${E((sl[i]&&sl[i].style.backgroundImage.slice(5,-2))||"")}" alt=""></figure></div>
  <div class="row"><label class="b g" style="display:inline-flex;align-items:center">جایگزینی عکس<input type="file" id="hF" accept="image/*" hidden></label>${(site().hero||[])[i]?`<button class="b r" id="hR">برگرداندن عکس اصلی</button>`:""}<button class="b" data-x>انصراف</button></div>`);
- d.querySelector("#hF").onchange=async e=>{const f=e.target.files[0];if(!f)return;X.toast("در حال آپلود…");try{const u=await DB.upload(await shrink(f),"hero");const a=[...(site().hero||[])];a[i]=u;site().hero=a;if(await saveSite()){d.remove();reloadKeep()}}catch(er){X.toast("آپلود نشد: "+er.message)}};
- const r=d.querySelector("#hR");if(r)r.onclick=async()=>{const a=[...(site().hero||[])];a[i]=null;site().hero=a;if(await saveSite()){d.remove();reloadKeep()}}}
+ d.querySelector("#hF").onchange=async e=>{const f=e.target.files[0];if(!f)return;X.toast("در حال آپلود…");try{const u=await DB.upload(await shrink(f),"hero");const a=[...(site().hero||[])];a[i]=u;site().hero=a;if(await saveSite()){(d.classList.add("out"),setTimeout(()=>d.remove(),300));reloadKeep()}}catch(er){X.toast("آپلود نشد: "+er.message)}};
+ const r=d.querySelector("#hR");if(r)r.onclick=async()=>{const a=[...(site().hero||[])];a[i]=null;site().hero=a;if(await saveSite()){(d.classList.add("out"),setTimeout(()=>d.remove(),300));reloadKeep()}}}
 /* ---- mode ---- */
 function reloadKeep(){try{sessionStorage.setItem("etc_edit","1");sessionStorage.setItem("etc_kvr","1")}catch(e){}location.reload()}
 function decorate(){if(!ON)return;mark();
