@@ -1,0 +1,247 @@
+/* EuroTurk Capital — admin panel */
+{
+const DB=window.ETCDB,SEC=window.ETCSEC,root=document.getElementById("root"),mod=document.getElementById("mod"),mp=document.getElementById("mp");
+const E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const nf=n=>Number(n||0).toLocaleString("fa-IR");
+const eur=n=>n?"€"+Number(n).toLocaleString("en-US"):"—";
+const dt=t=>{if(!t)return"—";const d=new Date(t);return isNaN(d)?"—":d.toLocaleString("fa-IR",{year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})};
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const RG={south:"جنوب آتن",center:"مرکز آتن",riviera:"ریویرای آتن",north:"شمال آتن",piraeus:"پیرائوس",west:"غرب آتن",east:"شرق آتیکا",thess:"تسالونیکی",other:"سایر مناطق یونان"};
+const UST={av:"موجود",rs:"رزرو / فروخته",inq:"استعلام",ng:"در حال مذاکره",sn:"به‌زودی"};
+const GVT={ok:"دارای شرایط (تأییدشده)",claim:"به گفتهٔ سازنده",verify:"در حال بررسی"};
+const DEV={mobile:"موبایل",desktop:"کامپیوتر",tablet:"تبلت"};
+const LST={new:"جدید",contacted:"تماس گرفته شد",done:"انجام شد",lost:"منصرف شد"};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const BASE=(window.GRD||[]).map(d=>JSON.parse(JSON.stringify(d)));
+let KV=DB.kvCache(),VIEW="dash",DATA={visits:[],leads:[],comments:[],profiles:[]},Q={};
+const pov=()=>KV.pov||{edit:{},add:[],del:[]};
+const site=()=>KV.site||{};
+const IMG=x=>/^(https?:|data:)/.test(x)?x:"img/p/"+x;
+function projects(){const o=pov(),del=new Set(o.del||[]);return BASE.map(d=>({...d,...(o.edit&&o.edit[d.code]||{}),_st:del.has(d.code)?"del":o.edit&&o.edit[d.code]?"edit":""})).concat((o.add||[]).map(d=>({...d,_st:del.has(d.code)?"del":"new"})))}
+async function saveKV(k,v){try{KV=await DB.kvSet(k,v);toast("ذخیره شد ✓ (روی سایت اعمال می‌شود)");return true}catch(e){toast("ذخیره نشد: "+e.message);return false}}
+
+/* ---------- auth ---------- */
+function loginView(msg){
+ root.innerHTML=`<div class="login"><form class="lbox" id="lf" autocomplete="on"><img src="img/logo.jpg" alt=""><h1>ورود مدیر سایت</h1>
+ <label>ایمیل ادمین<input id="u" type="email" autocomplete="username" required class="ltr" placeholder="name@company.com"></label>
+ <label>رمز عبور<input id="p" type="password" autocomplete="current-password" required class="ltr"></label>
+ <div class="err" id="er">${E(msg||"")}</div><button class="btn g" type="submit" style="justify-content:center">ورود به پنل</button>
+ <a class="btn" href="index.html" style="justify-content:center">بازگشت به سایت</a></form></div>`;
+ document.getElementById("lf").onsubmit=async e=>{e.preventDefault();const u=document.getElementById("u").value,p=document.getElementById("p").value,er=document.getElementById("er"),b=e.target.querySelector("button");
+  if(SEC.locked("@adm")){er.textContent=`به‌خاطر تلاش‌های ناموفق، ورود تا ${nf(Math.ceil(SEC.locked("@adm")/60))} دقیقه قفل است.`;return}
+  b.disabled=true;er.textContent="در حال بررسی…";
+  if(!DB.cloud){b.disabled=false;er.textContent="پنل مدیریت فقط روی نسخهٔ آنلاین سایت (euroturkcapital.github.io/greece) کار می‌کند.";return}
+  const r=await DB.adminLogin(u,p);
+  b.disabled=false;
+  if(r.ok){SEC.ok("@adm");start();return}
+  if(r.err!=="bad"&&r.err!=="notadmin"&&DB.cloud){er.textContent=r.err==="rate"?"تلاش زیاد؛ چند دقیقه بعد امتحان کنید.":"اتصال به دیتابیس برقرار نشد.";return}
+  SEC.fail("@adm");
+  er.textContent=SEC.locked("@adm")?`ورود تا ${nf(Math.ceil(SEC.locked("@adm")/60))} دقیقه قفل شد.`:r.err==="notadmin"?"این حساب دسترسی ادمین ندارد.":"ایمیل یا رمز عبور درست نیست."}}
+function authed(){return SEC.adminOn()}
+setInterval(()=>{if(VIEW&&document.getElementById("main")&&!authed()){loginView("نشست شما به‌خاطر عدم فعالیت بسته شد. دوباره وارد شوید.")}},60000);
+document.addEventListener("click",()=>{if(document.getElementById("main"))SEC.adminOn()},true);
+function logout(){DB.adminLogout();loginView("از پنل خارج شدید.")}
+
+/* ---------- shell ---------- */
+const NAV=[["dash","📊","داشبورد"],["visits","👁️","بازدیدها"],["users","👤","کاربران"],["projects","🏢","پروژه‌ها"],["leads","📩","درخواست‌ها"],["comments","💬","نظرات"],["content","✏️","متن‌ها و تنظیمات"],["media","🖼️","عکس‌های صفحهٔ اول"],["security","🔒","امنیت"]];
+function shell(){const nNew=DATA.leads.filter(l=>l.st==="new").length,nC=DATA.comments.filter(c=>!c.approved).length;
+ root.innerHTML=`<div class="app"><aside class="side"><div class="brand"><img src="img/icon64.png" alt=""><span>پنل مدیریت</span></div>
+ <nav class="nav">${NAV.map(([k,i,l])=>`<button data-v="${k}" class="${VIEW===k?"on":""}"><span>${i}</span>${l}${k==="leads"&&nNew?`<span class="n">${nf(nNew)}</span>`:""}${k==="comments"&&nC?`<span class="n">${nf(nC)}</span>`:""}</button>`).join("")}</nav>
+ <div class="foot"><a class="btn" href="index.html">↩ مشاهدهٔ سایت</a><button class="btn r" id="lo">خروج</button></div></aside>
+ <main id="main"></main></div>`;
+ root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{location.hash=VIEW}catch(e){}render()});
+ document.getElementById("lo").onclick=logout}
+function head(t,extra=""){return `<div class="top"><h2>${t}</h2><div class="tools">${extra}<button class="btn s" data-reload>↻ بروزرسانی</button></div></div>
+ <div class="mode ${DB.cloud?"c":"l"}">${DB.cloud?"✓ متصل به دیتابیس آنلاین؛ داده‌ها مربوط به همهٔ بازدیدکننده‌ها و همهٔ دستگاه‌هاست.":"حالت پیش‌نمایش (لینک Claude): داده‌ها فقط مربوط به همین دستگاه است و IP ثبت نمی‌شود. نسخهٔ کامل روی euroturkcapital.github.io/greece است."}</div>`}
+async function load(){const tasks=["visits","leads","comments","profiles"].map(async k=>{try{DATA[k]=await DB.list(k,{limit:k==="visits"?5000:2000,order:k==="profiles"?"created_at.desc":"t.desc"})||[]}catch(e){DATA[k]=[];console.warn(k,e)}});
+ try{KV=await DB.kvRefresh()}catch(e){}await Promise.all(tasks)}
+function render(){shell();const m=document.getElementById("main");(V[VIEW]||V.dash)(m);m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
+async function start(){root.innerHTML=`<div class="login"><div class="lbox"><img src="img/logo.jpg" alt=""><h1>در حال بارگذاری داده‌ها…</h1></div></div>`;
+ await load();const h=(location.hash||"").slice(1);if(NAV.some(n=>n[0]===h))VIEW=h;render()}
+
+/* ---------- views ---------- */
+const V={};
+const cnt=(a,f)=>{const o={};a.forEach(x=>{const k=f(x)||"نامشخص";o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+function hbars(list,map){const max=Math.max(1,...list.map(x=>x[1]));return list.length?`<div class="hb">${list.slice(0,7).map(([k,v])=>`<div><span>${E(map?map[k]||k:k)}</span><s style="width:${v/max*100}%"></s><b>${nf(v)}</b></div>`).join("")}</div>`:`<div class="empty">هنوز داده‌ای نیست</div>`}
+V.dash=m=>{const v=DATA.visits,now=new Date(),today=dayKey(now);
+ const days=[...Array(14)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-13+i);return dayKey(d)});
+ const byDay={};v.forEach(x=>{const k=dayKey(x.t);byDay[k]=(byDay[k]||0)+1});
+ const sum=(a,b)=>days.slice(a,b).reduce((s,d)=>s+(byDay[d]||0),0),w1=sum(7,14),w0=sum(0,7),gr=w0?Math.round((w1-w0)/w0*100):null;
+ const uniq=new Set(v.filter(x=>dayKey(x.t)===today).map(x=>x.vid||x.ip)).size;
+ const P=projects().filter(p=>p._st!=="del"),av=P.reduce((s,p)=>s+(p.u||[]).filter(u=>u[4]==="av").length,0);
+ const max=Math.max(1,...days.map(d=>byDay[d]||0));
+ m.innerHTML=head("داشبورد")+`<div class="kpis">
+ <div class="kpi"><small>بازدید امروز</small><b>${nf(byDay[today]||0)}</b><i>${nf(uniq)} بازدیدکنندهٔ یکتا</i></div>
+ <div class="kpi"><small>بازدید ۷ روز اخیر</small><b>${nf(w1)}</b>${gr==null?`<i>—</i>`:`<i class="${gr>=0?"up":"dn"}">${gr>=0?"▲":"▼"} ${nf(Math.abs(gr))}٪ نسبت به هفتهٔ قبل</i>`}</div>
+ <div class="kpi"><small>کاربران ثبت‌نامی</small><b>${nf(DATA.profiles.length)}</b><i>${nf(DATA.profiles.filter(p=>p.last_seen&&Date.now()-new Date(p.last_seen)<7*864e5).length)} فعال در ۷ روز</i></div>
+ <div class="kpi"><small>درخواست‌های جدید</small><b>${nf(DATA.leads.filter(l=>l.st==="new").length)}</b><i>از ${nf(DATA.leads.length)} درخواست</i></div>
+ <div class="kpi"><small>نظرات منتظر تأیید</small><b>${nf(DATA.comments.filter(c=>!c.approved).length)}</b><i>${nf(DATA.comments.length)} نظر کل</i></div>
+ <div class="kpi"><small>پروژه‌های فعال</small><b>${nf(P.length)}</b><i>${nf(av)} واحد موجود</i></div></div>
+ <div class="box"><h3>رشد سایت: بازدید ۱۴ روز اخیر</h3><div class="bars">${days.map(d=>`<div><b>${byDay[d]?nf(byDay[d]):""}</b><span style="height:${(byDay[d]||0)/max*100}%"></span><em>${nf(+d.slice(8))}</em></div>`).join("")}</div></div>
+ <div class="grid2"><div class="box"><h3>دستگاه</h3>${hbars(cnt(v,x=>x.dev),DEV)}</div><div class="box"><h3>مرورگر</h3>${hbars(cnt(v,x=>x.br))}</div>
+ <div class="box"><h3>سیستم‌عامل</h3>${hbars(cnt(v,x=>x.os))}</div><div class="box"><h3>منبع ورود</h3>${hbars(cnt(v,x=>x.ref||"مستقیم"))}</div></div>
+ <div class="box"><h3>آخرین درخواست‌ها</h3>${DATA.leads.slice(0,5).map(l=>`<p style="margin:6px 0">${lsPill(l.st)} <small>${dt(l.t)}</small> — ${E((l.text||"").slice(0,140))}</p>`).join("")||`<div class="empty">درخواستی ثبت نشده</div>`}</div>`};
+const lsPill=s=>`<span class="pill ${s==="new"?"new":s==="done"?"ok":"wait"}">${LST[s]||s}</span>`;
+V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.r)*864e5;
+ const rows=DATA.visits.filter(x=>new Date(x.t)>=since&&(!f.d||x.dev===f.d)&&(!f.q||JSON.stringify(x).toLowerCase().includes(f.q.toLowerCase())));
+ m.innerHTML=head("بازدیدها",`<select id="vr"><option value="1">امروز</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="all">همه</option></select>
+ <select id="vd"><option value="">همهٔ دستگاه‌ها</option><option value="mobile">موبایل</option><option value="desktop">کامپیوتر</option><option value="tablet">تبلت</option></select>
+ <input id="vq" placeholder="جستجو: IP، مرورگر، کاربر…" value="${E(f.q||"")}"><button class="btn s" id="vcsv">کپی CSV</button><button class="btn s r" id="vclr">پاک‌کردن همه</button>`)+
+ `<p>${nf(rows.length)} بازدید · ${nf(new Set(rows.map(r=>r.vid||r.ip)).size)} بازدیدکنندهٔ یکتا</p>
+ <div class="scroll"><table><thead><tr><th>زمان</th><th>IP</th><th>کاربر</th><th>دستگاه</th><th>مرورگر</th><th>سیستم‌عامل</th><th>زبان</th><th>منبع</th><th>صفحه</th><th>شناسهٔ بازدیدکننده</th></tr></thead><tbody>
+ ${rows.slice(0,800).map(x=>`<tr><td>${dt(x.t)}</td><td class="ltr">${E(x.ip||"—")}</td><td class="ltr">${E(x.usr||"—")}</td><td>${E(DEV[x.dev]||x.dev||"—")}</td><td>${E(x.br||"—")}</td><td>${E(x.os||"—")}</td><td class="ltr">${E(x.lang||"")}</td><td class="ltr">${E(x.ref||"مستقیم")}</td><td class="ltr">${E(x.page||"")}</td><td class="ltr">${E(x.vid||"")}</td></tr>`).join("")||`<tr><td colspan="10" class="empty">بازدیدی ثبت نشده</td></tr>`}</tbody></table></div>`;
+ const set=()=>{Q.v={r:vr.value,d:vd.value,q:vq.value};V.visits(m);bindReload(m)};const vr=m.querySelector("#vr"),vd=m.querySelector("#vd"),vq=m.querySelector("#vq");vr.value=f.r;vd.value=f.d;
+ vr.onchange=set;vd.onchange=set;vq.onchange=set;
+ m.querySelector("#vcsv").onclick=()=>copy(["time,ip,user,device,browser,os,lang,ref,page,vid"].concat(rows.map(x=>[x.t,x.ip,x.usr,x.dev,x.br,x.os,x.lang,x.ref,x.page,x.vid].map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(","))).join("\n"));
+ m.querySelector("#vclr").onclick=()=>ask("همهٔ بازدیدهای ثبت‌شده پاک شوند؟ این کار برگشت ندارد.",async()=>{await DB.clear("visits");DATA.visits=[];render()})};
+function bindReload(m){m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast("کپی شد ✓"),()=>toast("کپی نشد"))}
+V.users=m=>{const q=(Q.u||"").toLowerCase();const rows=DATA.profiles.filter(u=>!q||JSON.stringify(u).toLowerCase().includes(q));
+ m.innerHTML=head("کاربران",`<input id="uq" placeholder="جستجوی نام، یوزر، تلفن…" value="${E(Q.u||"")}">`)+
+ `<div class="scroll"><table><thead><tr><th>نام کاربری</th><th>نام</th><th>تلفن</th><th>عضویت</th><th>آخرین ورود</th><th>آخرین IP</th><th>دستگاه</th><th>لایک‌ها</th><th>مقایسه</th><th></th></tr></thead><tbody>
+ ${rows.map(u=>{const d=u.data||{};return `<tr><td class="ltr">${E(u.username||"")}</td><td>${E(u.name||(d.user&&d.user.name)||"—")}</td><td class="ltr">${E(u.phone||(d.user&&d.user.phone)||"—")}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_seen)}</td><td class="ltr">${E(u.last_ip||"—")}</td><td>${E(DEV[u.dev]||u.dev||"—")}</td><td>${nf((d.fav||[]).length)}</td><td>${nf((d.cmp||[]).length)}</td>
+ <td><button class="btn s" data-ud="${E(u.id)}">جزئیات</button> <button class="btn s r" data-ux="${E(u.id)}">حذف</button></td></tr>`}).join("")||`<tr><td colspan="10" class="empty">کاربری ثبت‌نام نکرده</td></tr>`}</tbody></table></div>`;
+ m.querySelector("#uq").onchange=e=>{Q.u=e.target.value;V.users(m);bindReload(m)};
+ m.querySelectorAll("[data-ux]").forEach(b=>b.onclick=()=>ask("اطلاعات این کاربر حذف شود؟",async()=>{try{await DB.remove("profiles",b.dataset.ux);DATA.profiles=DATA.profiles.filter(u=>u.id!==b.dataset.ux);render()}catch(e){toast(e.message)}}));
+ m.querySelectorAll("[data-ud]").forEach(b=>b.onclick=()=>{const u=DATA.profiles.find(x=>x.id===b.dataset.ud),d=u.data||{},us=d.user||{};
+  openM(`<h3>کاربر ${E(u.username)}</h3><div class="fg"><div><small>نام</small><p>${E(u.name||us.name||"—")}</p></div><div><small>تلفن</small><p class="ltr">${E(u.phone||us.phone||"—")}</p></div><div><small>بودجه</small><p>${us.bud?eur(us.bud):"—"}</p></div><div><small>اهداف</small><p>${E((us.goals||[]).join("، ")||"—")}</p></div></div>
+  <div><small>پروژه‌های لایک‌شده</small><p>${E((d.fav||[]).join("، ")||"—")}</p><small>در مقایسه</small><p>${E((d.cmp||[]).join("، ")||"—")}</p></div><button class="btn" data-close>بستن</button>`)})};
+V.leads=m=>{const f=Q.l||"";const rows=DATA.leads.filter(l=>!f||l.st===f);
+ m.innerHTML=head("درخواست‌ها و سفارش‌ها",`<select id="lf2"><option value="">همه</option>${Object.entries(LST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`)+
+ `<p style="color:var(--mut)">هر بار که بازدیدکننده روی دکمه‌های واتساپ سایت می‌زند، متن درخواستش اینجا ثبت می‌شود.</p>
+ <div class="scroll"><table><thead><tr><th>زمان</th><th>وضعیت</th><th>منبع</th><th>متن درخواست</th><th>کاربر</th><th>IP</th><th>دستگاه</th><th>یادداشت</th><th></th></tr></thead><tbody>
+ ${rows.map(l=>`<tr><td>${dt(l.t)}</td><td><select data-ls="${l.id}">${Object.entries(LST).map(([k,v])=>`<option value="${k}" ${l.st===k?"selected":""}>${v}</option>`).join("")}</select></td>
+ <td>${E({project:"صفحهٔ پروژه",ai:"دستیار هوشمند",site:"سایت"}[l.src]||l.src||"")}</td><td class="w">${E(l.text||"")}</td><td class="ltr">${E(l.usr||"—")}</td><td class="ltr">${E(l.ip||"—")}</td><td>${E(DEV[l.dev]||l.dev||"")}</td>
+ <td><input data-ln="${l.id}" value="${E(l.note||"")}" placeholder="یادداشت…" style="min-width:160px"></td><td><button class="btn s r" data-lx="${l.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="9" class="empty">درخواستی ثبت نشده</td></tr>`}</tbody></table></div>`;
+ const s=m.querySelector("#lf2");s.value=f;s.onchange=()=>{Q.l=s.value;V.leads(m);bindReload(m)};
+ m.querySelectorAll("[data-ls]").forEach(x=>x.onchange=async()=>{const id=+x.dataset.ls||x.dataset.ls;try{await DB.update("leads",id,{st:x.value});const l=DATA.leads.find(l=>String(l.id)===String(id));l&&(l.st=x.value);toast("ذخیره شد ✓")}catch(e){toast(e.message)}});
+ m.querySelectorAll("[data-ln]").forEach(x=>x.onchange=async()=>{const id=+x.dataset.ln||x.dataset.ln;try{await DB.update("leads",id,{note:x.value});const l=DATA.leads.find(l=>String(l.id)===String(id));l&&(l.note=x.value);toast("یادداشت ذخیره شد ✓")}catch(e){toast(e.message)}});
+ m.querySelectorAll("[data-lx]").forEach(x=>x.onclick=()=>ask("این درخواست حذف شود؟",async()=>{const id=+x.dataset.lx||x.dataset.lx;await DB.remove("leads",id);DATA.leads=DATA.leads.filter(l=>String(l.id)!==String(id));render()}))};
+V.comments=m=>{const rows=DATA.comments;
+ m.innerHTML=head("نظرات")+`<p style="color:var(--mut)">نظرها فقط بعد از تأیید شما در بخش «نظرات مشتریان» سایت نمایش داده می‌شوند.</p>
+ <div class="scroll"><table><thead><tr><th>زمان</th><th>وضعیت</th><th>نام</th><th>متن</th><th>پروژه</th><th>IP</th><th></th></tr></thead><tbody>
+ ${rows.map(c=>`<tr><td>${dt(c.t)}</td><td>${c.approved?`<span class="pill ok">منتشرشده</span>`:`<span class="pill wait">منتظر تأیید</span>`}</td><td>${E(c.name||"—")}</td><td class="w">${E(c.text||"")}</td><td>${E(c.project||"")}</td><td class="ltr">${E(c.ip||"—")}</td>
+ <td><button class="btn s ${c.approved?"":"g"}" data-ca="${c.id}">${c.approved?"عدم انتشار":"تأیید و انتشار"}</button> <button class="btn s r" data-cx="${c.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">نظری ثبت نشده</td></tr>`}</tbody></table></div>`;
+ m.querySelectorAll("[data-ca]").forEach(b=>b.onclick=async()=>{const c=DATA.comments.find(c=>String(c.id)===b.dataset.ca);try{await DB.update("comments",c.id,{approved:!c.approved});c.approved=!c.approved;render()}catch(e){toast(e.message)}});
+ m.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>ask("این نظر حذف شود؟",async()=>{const c=DATA.comments.find(c=>String(c.id)===b.dataset.cx);await DB.remove("comments",c.id);DATA.comments=DATA.comments.filter(x=>x!==c);render()}))};
+
+/* projects */
+V.projects=m=>{const q=(Q.p||"").toLowerCase(),all=projects(),rows=all.filter(p=>!q||[p.code,p.fa,p.en,p.area,p.areaEn].join(" ").toLowerCase().includes(q));
+ m.innerHTML=head("پروژه‌ها",`<input id="pq" placeholder="جستجو: کد GR، نام، منطقه…" value="${E(Q.p||"")}"><button class="btn g" id="padd">＋ افزودن پروژه</button>`)+
+ `<p>${nf(all.filter(p=>p._st!=="del").length)} پروژه روی سایت · ${nf(all.filter(p=>p._st==="del").length)} حذف‌شده · ${nf(all.filter(p=>p._st==="edit"||p._st==="new").length)} ویرایش/جدید</p>
+ <div class="scroll"><table><thead><tr><th>عکس</th><th>کد</th><th>نام عمومی</th><th>منطقه</th><th>قیمت از</th><th>موجود</th><th>گلدن ویزا</th><th>وضعیت</th><th></th></tr></thead><tbody>
+ ${rows.map(p=>`<tr style="${p._st==="del"?"opacity:.5":""}"><td>${p.img&&p.img[0]?`<img class="th" src="${E(IMG(p.img[0]))}" alt="" loading="lazy">`:`<span class="th"></span>`}</td><td class="ltr"><b>${E(p.code)}</b></td><td>${E(p.fa)}</td><td>${E(p.area)}</td><td class="ltr">${eur(p.min)}</td>
+ <td>${nf((p.u||[]).filter(u=>u[4]==="av").length)} / ${nf((p.u||[]).length)}</td><td>${E(GVT[p.gv&&p.gv.t]||"")}</td>
+ <td>${p._st==="del"?`<span class="pill new">حذف‌شده</span>`:p._st==="new"?`<span class="pill ok">جدید</span>`:p._st==="edit"?`<span class="pill wait">ویرایش‌شده</span>`:""}</td>
+ <td>${p._st==="del"?`<button class="btn s" data-pr="${E(p.code)}">بازگرداندن</button>`:`<button class="btn s g" data-pe="${E(p.code)}">ویرایش</button> <button class="btn s r" data-px="${E(p.code)}">حذف</button>`}</td></tr>`).join("")}</tbody></table></div>`;
+ m.querySelector("#pq").oninput=e=>{Q.p=e.target.value;clearTimeout(V._t);V._t=setTimeout(()=>{V.projects(m);bindReload(m);const i=m.querySelector("#pq");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+ m.querySelector("#padd").onclick=()=>{const used=new Set(projects().map(p=>p.code));let n=114;while(used.has("GR-"+String(n).padStart(3,"0")))n++;
+  editP({code:"GR-"+String(n).padStart(3,"0"),fa:"",en:"Apartments",area:"",areaEn:"",reg:"south",del:"",delEn:"",stage:"build",gv:{t:"verify",l:"گلدن ویزا: در حال بررسی",x:"",s:"",m:null},facts:[],desc:[],min:0,max:0,beds:[],nAv:0,img:[],u:[],goals:["invest"]},true)};
+ m.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>editP(projects().find(p=>p.code===b.dataset.pe),false));
+ m.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>ask(`پروژهٔ ${b.dataset.px} از سایت حذف شود؟ (بعداً قابل بازگرداندن است)`,async()=>{const o=pov();o.del=[...new Set([...(o.del||[]),b.dataset.px])];await saveKV("pov",o);render()}));
+ m.querySelectorAll("[data-pr]").forEach(b=>b.onclick=async()=>{const o=pov();o.del=(o.del||[]).filter(c=>c!==b.dataset.pr);await saveKV("pov",o);render()})};
+function rowsHTML(kind,list){
+ if(kind==="u")return list.map(u=>`<div class="r ur"><input value="${E(u[0]||"")}" placeholder="نوع واحد"><input type="number" value="${u[1]??""}" placeholder="خواب"><input type="number" step="0.1" value="${u[2]??""}" placeholder="متراژ"><input type="number" value="${u[3]??""}" placeholder="قیمت €">
+  <select>${Object.entries(UST).map(([k,v])=>`<option value="${k}" ${u[4]===k?"selected":""}>${v}</option>`).join("")}</select><input value="${E(u[5]||"")}" placeholder="طبقه"><button class="btn s r" data-rm type="button">✕</button></div>`).join("");
+ return list.map(d=>`<div class="r ${kind==="d"?"dr":"fr"}"><input value="${E(d[0]||"")}" placeholder="عنوان"><${kind==="d"?"textarea rows=2":"input"} placeholder="متن" ${kind==="d"?"":`value="${E(d[1]||"")}"`}>${kind==="d"?E(d[1]||"")+"</textarea>":""}<button class="btn s r" data-rm type="button">✕</button></div>`).join("")}
+function readRows(box,kind){return [...box.querySelectorAll(".r")].map(r=>{const f=[...r.querySelectorAll("input,select,textarea")].map(x=>x.value);
+ if(kind==="u")return [f[0],f[1]===""?null:+f[1],f[2]===""?null:+f[2],f[3]===""?null:+f[3],f[4],f[5]];return [f[0],f[1]]}).filter(r=>kind==="u"?r[0]||r[3]:r[0]||r[1])}
+function editP(p,isNew){p=JSON.parse(JSON.stringify(p));let imgs=[...(p.img||[])];
+ openM(`<h3>${isNew?"افزودن پروژهٔ جدید":"ویرایش "+E(p.code)}</h3>
+ <p style="color:#ffd77a;margin:0">⚠️ قانون سایت: نام واقعی پروژه، نام سازنده، آدرس یا خیابان را وارد نکنید. فقط نام عمومی و منطقه.</p>
+ <div class="fg"><label>کد<input id="fC" class="ltr" value="${E(p.code)}" ${isNew?"":"readonly"}></label><label>نام عمومی (فارسی)<input id="fFa" value="${E(p.fa)}"></label><label>نوع (انگلیسی)<input id="fEn" class="ltr" value="${E(p.en)}"></label>
+ <label>منطقه (فارسی)<input id="fAr" value="${E(p.area)}"></label><label>منطقه (انگلیسی)<input id="fAe" class="ltr" value="${E(p.areaEn)}"></label>
+ <label>ناحیه<select id="fRg">${Object.entries(RG).map(([k,v])=>`<option value="${k}" ${p.reg===k?"selected":""}>${v}</option>`).join("")}</select></label>
+ <label>قیمت از (€)<input id="fMin" type="number" value="${p.min||""}"></label><label>قیمت تا (€)<input id="fMax" type="number" value="${p.max||""}"></label>
+ <label>وضعیت ساخت<select id="fSt"><option value="build" ${p.stage==="build"?"selected":""}>در حال ساخت</option><option value="ready" ${p.stage==="ready"?"selected":""}>آمادهٔ تحویل</option><option value="" ${!p.stage?"selected":""}>نامشخص</option></select></label>
+ <label>تحویل (فارسی)<input id="fDl" value="${E(p.del)}"></label><label>تحویل (انگلیسی)<input id="fDe" class="ltr" value="${E(p.delEn)}"></label>
+ <label>گلدن ویزا<select id="fGt">${Object.entries(GVT).map(([k,v])=>`<option value="${k}" ${p.gv&&p.gv.t===k?"selected":""}>${v}</option>`).join("")}</select></label>
+ <label>حداقل مبلغ گلدن ویزا (€)<input id="fGm" type="number" value="${p.gv&&p.gv.m||""}"></label><label>برچسب گلدن ویزا<input id="fGl" value="${E(p.gv&&p.gv.l||"")}"></label></div>
+ <label style="display:grid;gap:4px;color:var(--mut);font-size:13px">توضیح گلدن ویزا<textarea id="fGx" rows="2">${E(p.gv&&p.gv.x||"")}</textarea></label>
+ <div><h3>عکس‌ها</h3><p style="color:var(--mut);margin:4px 0">اولین عکس، عکس اصلی کارت است. با فلش‌ها ترتیب را عوض کنید.</p><div class="ph" id="fPh"></div>
+ <label class="drop" id="fDrop">＋ برای آپلود عکس کلیک کنید یا عکس‌ها را اینجا بکشید<input type="file" id="fFile" accept="image/jpeg,image/png,image/webp" multiple hidden></label></div>
+ <div><h3>واحدها</h3><div class="rows" id="fU">${rowsHTML("u",p.u||[])}</div><button class="btn s" type="button" data-add="u">＋ واحد</button></div>
+ <div><h3>مشخصات کوتاه</h3><div class="rows" id="fF">${rowsHTML("f",p.facts||[])}</div><button class="btn s" type="button" data-add="f">＋ مشخصه</button></div>
+ <div><h3>متن توضیحات</h3><div class="rows" id="fD">${rowsHTML("d",p.desc||[])}</div><button class="btn s" type="button" data-add="d">＋ پاراگراف</button></div>
+ <div class="tools"><button class="btn g" id="fSave">ذخیره روی سایت</button>${!isNew&&p._st==="edit"&&BASE.some(b=>b.code===p.code)?`<button class="btn r" id="fReset">برگرداندن به نسخهٔ اصلی</button>`:""}<button class="btn" data-close>انصراف</button></div>`);
+ const ph=mp.querySelector("#fPh");
+ const drawPh=()=>{ph.innerHTML=imgs.map((x,i)=>`<figure><img src="${E(IMG(x))}" alt=""><div><button class="btn s" type="button" data-mv="${i},-1">→</button><button class="btn s" type="button" data-mv="${i},1">←</button><button class="btn s r" type="button" data-dl="${i}">حذف</button></div></figure>`).join("")||`<p style="color:var(--mut)">عکسی ندارد</p>`;
+  ph.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.mv.split(",").map(Number),j=i+d;if(j<0||j>=imgs.length)return;[imgs[i],imgs[j]]=[imgs[j],imgs[i]];drawPh()});
+  ph.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.dl,1);drawPh()})};drawPh();
+ const up=async files=>{for(const f of files){if(!/^image\//.test(f.type))continue;if(f.size>8e6){toast("حجم عکس بیشتر از ۸ مگابایت است");continue}
+  toast("در حال آپلود…");try{imgs.push(await DB.upload(await shrink(f),"projects/"+p.code));drawPh()}catch(e){toast("آپلود نشد: "+e.message)}}};
+ mp.querySelector("#fFile").onchange=e=>up([...e.target.files]);
+ const dr=mp.querySelector("#fDrop");dr.ondragover=e=>{e.preventDefault();dr.classList.add("on")};dr.ondragleave=()=>dr.classList.remove("on");dr.ondrop=e=>{e.preventDefault();dr.classList.remove("on");up([...e.dataTransfer.files])};
+ mp.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const k=b.dataset.add,box=mp.querySelector(k==="u"?"#fU":k==="f"?"#fF":"#fD");box.insertAdjacentHTML("beforeend",rowsHTML(k,[k==="u"?["آپارتمان",1,null,null,"av",""]:["",""]]))});
+ mp.addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)r.closest(".r").remove()});
+ const rs=mp.querySelector("#fReset");if(rs)rs.onclick=()=>ask("همهٔ ویرایش‌های این پروژه پاک شود و نسخهٔ اصلی برگردد؟",async()=>{const o=pov();delete o.edit[p.code];await saveKV("pov",o);closeM();render()});
+ mp.querySelector("#fSave").onclick=async()=>{const g=id=>mp.querySelector(id).value.trim();const code=g("#fC").toUpperCase();
+  if(!/^GR-\d{3}$/.test(code)){toast("کد باید مثل GR-120 باشد");return}if(!g("#fFa")){toast("نام عمومی را بنویسید");return}
+  if(isNew&&projects().some(x=>x.code===code)){toast("این کد قبلاً وجود دارد");return}
+  const u=readRows(mp.querySelector("#fU"),"u"),beds=[...new Set(u.map(x=>x[1]).filter(x=>x!=null))].sort((a,b)=>a-b);
+  const rec={code,fa:g("#fFa"),en:g("#fEn")||"Apartments",area:g("#fAr"),areaEn:g("#fAe"),reg:g("#fRg"),min:+g("#fMin")||0,max:+g("#fMax")||+g("#fMin")||0,stage:g("#fSt")||null,del:g("#fDl"),delEn:g("#fDe"),
+   gv:{...(p.gv||{}),t:g("#fGt"),m:+g("#fGm")||null,l:g("#fGl")||GVT[g("#fGt")],x:g("#fGx")},img:imgs,u,beds,nAv:u.filter(x=>x[4]==="av").length,
+   facts:readRows(mp.querySelector("#fF"),"f"),desc:readRows(mp.querySelector("#fD"),"d"),goals:p.goals||["invest"]};
+  const o=pov();o.edit=o.edit||{};o.add=o.add||[];
+  if(BASE.some(b=>b.code===code))o.edit[code]=rec;else{o.add=o.add.filter(x=>x.code!==code);o.add.push(rec)}
+  if(JSON.stringify(o).length>4.5e6&&!DB.cloud){toast("حافظهٔ پیش‌نمایش پر است؛ عکس‌های کمتری اضافه کنید");return}
+  if(await saveKV("pov",o)){closeM();render()}}}
+function shrink(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b?new File([b],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f),"image/jpeg",.82)};im.onerror=()=>res(f);im.src=u})}
+
+/* content: texts + settings */
+let TXT=null;
+V.content=async m=>{const st=site();
+ m.innerHTML=head("متن‌ها و تنظیمات")+`<div class="box"><h3>تنظیمات عمومی</h3><div class="fg">
+ <label>شمارهٔ واتساپ (با کد کشور)<input id="sWa" class="ltr" value="${E(st.wa||"905555256752")}"></label>
+ <label>اعلان بالای سایت (فارسی)<input id="sAf" value="${E(st.ann&&st.ann.fa||"")}" placeholder="خالی = بدون اعلان"></label>
+ <label>اعلان بالای سایت (انگلیسی)<input id="sAe" class="ltr" value="${E(st.ann&&st.ann.en||"")}"></label></div><p></p><button class="btn g" id="sSave">ذخیرهٔ تنظیمات</button></div>
+ <div class="box"><h3>همهٔ نوشته‌های سایت</h3><p style="color:var(--mut);margin-top:0">هر نوشته‌ای را تغییر دهید؛ خالی گذاشتن یعنی همان متن اصلی. نوشته‌های تغییرکرده با قاب طلایی مشخص می‌شوند.</p>
+ <div class="tools"><input id="tq" placeholder="جستجو در نوشته‌ها…"><select id="ts"><option value="">همهٔ بخش‌ها</option></select><button class="btn g" id="tSave">ذخیرهٔ نوشته‌ها</button></div><p></p><div class="tx" id="tl">در حال بارگذاری…</div></div>`;
+ bindReload(m);
+ m.querySelector("#sSave").onclick=async()=>{const o={...site(),wa:m.querySelector("#sWa").value.replace(/\D/g,""),ann:{fa:m.querySelector("#sAf").value.trim(),en:m.querySelector("#sAe").value.trim()}};await saveKV("site",o)};
+ if(!TXT){try{TXT=await (await fetch("data/texts.json")).json()}catch(e){TXT=[]}}
+ const SEC2={header:"منوی بالا",top:"صفحهٔ اول (هیرو)",greece:"بخش یونان / گلدن ویزا",compare:"مقایسه",tools:"ماشین‌حساب‌ها",process:"مراحل خرید",assistant:"دستیار هوشمند",footer:"پایین سایت",dyn:"کارت‌ها، درباره ما، فرم‌ها و سایر متن‌ها"};
+ const ts=m.querySelector("#ts");[...new Set(TXT.map(x=>x.sec))].forEach(s=>ts.insertAdjacentHTML("beforeend",`<option value="${E(s)}">${E(SEC2[s]||s)}</option>`));
+ const ov=()=>(site().t)||{t:{},F:{}};
+ const draw=()=>{const q=m.querySelector("#tq").value.toLowerCase(),sc=ts.value,o=ov();
+  const list=TXT.filter(x=>(!sc||x.sec===sc)&&(!q||(x.fa+" "+x.en).toLowerCase().includes(q))).slice(0,120);
+  m.querySelector("#tl").innerHTML=list.map((x,i)=>{const c=(o[x.kind]||{})[x.k]||{};return `<div class="it ${c.fa||c.en?"ch":""}" data-k="${E(x.k)}" data-kind="${x.kind}"><small>${E(SEC2[x.sec]||x.sec)}</small>
+   <label>فارسی<textarea rows="2" data-l="fa" placeholder="${E(x.fa)}">${E(c.fa||"")}</textarea></label><label>English<textarea rows="2" class="ltr" data-l="en" placeholder="${E(x.en)}">${E(c.en||"")}</textarea></label></div>`}).join("")+(list.length===120?`<p style="color:var(--mut)">فقط ۱۲۰ مورد اول نشان داده شد؛ جستجو را دقیق‌تر کنید.</p>`:"")||`<div class="empty">موردی پیدا نشد</div>`};
+ draw();m.querySelector("#tq").oninput=()=>{clearTimeout(V._t2);V._t2=setTimeout(draw,250)};ts.onchange=draw;
+ m.querySelector("#tSave").onclick=async()=>{const o=JSON.parse(JSON.stringify(ov()));o.t=o.t||{};o.F=o.F||{};
+  m.querySelectorAll("#tl .it").forEach(it=>{const k=it.dataset.k,kind=it.dataset.kind,fa=it.querySelector('[data-l="fa"]').value.trim(),en=it.querySelector('[data-l="en"]').value.trim();
+   if(fa||en)o[kind][k]={...(fa?{fa}:{}),...(en?{en}:{})};else delete o[kind][k]});
+  await saveKV("site",{...site(),t:o});draw()}};
+/* hero photos */
+V.media=m=>{const st=site(),def=["img/h-GR-001.jpg","img/h-GR-113.jpg","img/h-GR-069.jpg","img/h-GR-051.jpg"],h=st.hero||[];
+ m.innerHTML=head("عکس‌های صفحهٔ اول")+`<p style="color:var(--mut)">چهار عکس بزرگ اسلایدر بالای سایت. عکس‌های پروژه‌ها از بخش «پروژه‌ها» ← ویرایش عوض می‌شوند.</p>
+ <div class="hero4">${def.map((d,i)=>`<figure><img src="${E(h[i]||d)}" alt=""><div class="tools"><label class="btn s g">جایگزینی<input type="file" accept="image/*" data-hi="${i}" hidden></label>${h[i]?`<button class="btn s r" data-hr="${i}">برگرداندن عکس اصلی</button>`:""}</div></figure>`).join("")}</div>`;
+ bindReload(m);
+ m.querySelectorAll("[data-hi]").forEach(x=>x.onchange=async()=>{const f=x.files[0];if(!f)return;toast("در حال آپلود…");try{const u=await DB.upload(await shrink(f),"hero");const a=[...(site().hero||[])];a[+x.dataset.hi]=u;await saveKV("site",{...site(),hero:a});V.media(m)}catch(e){toast("آپلود نشد: "+e.message)}});
+ m.querySelectorAll("[data-hr]").forEach(b=>b.onclick=async()=>{const a=[...(site().hero||[])];a[+b.dataset.hr]=null;await saveKV("site",{...site(),hero:a});V.media(m)})};
+V.security=m=>{m.innerHTML=head("امنیت")+`<div class="grid2"><div class="box"><h3>ورود ادمین</h3><ul>
+ <li>رمز هرگز به‌صورت متن ذخیره نمی‌شود${DB.cloud?"؛ بررسی رمز روی سرور Supabase انجام می‌شود":"؛ فقط هش PBKDF2 با ۶۰۰ هزار تکرار"}.</li>
+ <li>بعد از ۵ تلاش اشتباه، ورود قفل می‌شود و هر بار مدت قفل دو برابر می‌شود (تا ۶۰ دقیقه).</li>
+ <li>نشست ادمین بعد از ۳۰ دقیقه بی‌فعالیتی یا ۸ ساعت، و با بستن تب، بسته می‌شود.</li>
+ <li>دکمهٔ پنل فقط بعد از ورود ادمین در سایت دیده می‌شود و این صفحه برای موتورهای جستجو مخفی است.</li>
+ ${DB.cloud?"<li>دسترسی به داده‌ها با قوانین RLS دیتابیس محدود شده: فقط حساب ادمین می‌تواند بخواند یا تغییر دهد.</li>":""}</ul></div>
+ <div class="box"><h3>تغییر رمز ادمین</h3>${DB.cloud?`<div class="fg"><label>رمز جدید<input id="np" type="password" class="ltr" autocomplete="new-password"></label><label>تکرار رمز<input id="np2" type="password" class="ltr" autocomplete="new-password"></label></div><p></p><button class="btn g" id="npS">تغییر رمز</button><p style="color:var(--mut)">حداقل ۱۲ کاراکتر، شامل حرف و عدد.</p>`:`<p>در حالت پیش‌نمایش رمز قابل تغییر نیست. در نسخهٔ آنلاین از همین‌جا عوض می‌شود.</p>`}</div>
+ <div class="box"><h3>مدیران سایت</h3>${DB.cloud?`<div id="adL">در حال بارگذاری…</div><p style="color:var(--mut)">برای افزودن مدیر جدید، اول در Supabase بخش Authentication ← Add user یک کاربر با ایمیل او بسازید، بعد ایمیل را اینجا اضافه کنید.</p>
+ <div class="tools"><input id="adE" type="email" class="ltr" placeholder="email@company.com"><button class="btn g" id="adA">افزودن مدیر</button></div>`:"<p>فقط در نسخهٔ آنلاین.</p>"}</div>
+ <div class="box"><h3>کاربران سایت</h3><ul><li>رمز کاربران حداقل ۸ کاراکتر با حرف و عدد است و با قفل ۵ تلاش محافظت می‌شود.</li><li>${DB.cloud?"حساب کاربران روی Supabase Auth ذخیره می‌شود و روی هر دستگاهی کار می‌کند.":"در پیش‌نمایش، حساب کاربران فقط روی همان دستگاه است."}</li></ul></div></div>`;
+ bindReload(m);const b=m.querySelector("#npS");if(b)b.onclick=async()=>{const a=m.querySelector("#np").value,c=m.querySelector("#np2").value;
+  if(a!==c){toast("دو رمز یکی نیستند");return}if(a.length<12||!/[a-zA-Z]/.test(a)||!/\d/.test(a)){toast("رمز ضعیف است: حداقل ۱۲ کاراکتر با حرف و عدد");return}
+  const r=await DB.adminPassword(a);toast(r.ok?"رمز عوض شد ✓":"تغییر نکرد: "+r.err)};
+ const L=m.querySelector("#adL");if(L){const draw=async()=>{try{const a=await DB.admins();L.innerHTML=(a||[]).map(x=>`<p style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span class="ltr">${E(x.email)}</span>${x.me?`<span class="pill ok">شما</span>`:`<button class="btn s r" data-ar="${E(x.uid)}">حذف</button>`}</p>`).join("");
+   L.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>ask("دسترسی این مدیر برداشته شود؟",async()=>{await DB.removeAdmin(b.dataset.ar);V.security(m)}))}catch(e){L.textContent="خطا: "+e.message}};draw();
+  m.querySelector("#adA").onclick=async()=>{const e=m.querySelector("#adE").value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){toast("ایمیل درست نیست");return}try{const ok=await DB.addAdmin(e);toast(ok?"مدیر اضافه شد ✓":"این ایمیل در Authentication پیدا نشد");draw()}catch(er){toast(er.message)}}}}
+
+/* modal + confirm */
+function openM(h){mp.innerHTML=h;mod.hidden=false;document.body.style.overflow="hidden";mp.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeM);const f=mp.querySelector("input,select,textarea,button");f&&f.focus()}
+function closeM(){mod.hidden=true;mp.innerHTML="";document.body.style.overflow=""}
+mod.addEventListener("click",e=>{if(e.target===mod)closeM()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mod.hidden)closeM()});
+function ask(q,fn){openM(`<h3>${E(q)}</h3><div class="tools"><button class="btn r" id="yes">بله</button><button class="btn" data-close>انصراف</button></div>`);mp.querySelector("#yes").onclick=async()=>{closeM();try{await fn()}catch(e){toast(e.message)}}}
+
+if(authed())start();else loginView("");
+}
