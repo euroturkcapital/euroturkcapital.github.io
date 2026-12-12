@@ -71,7 +71,10 @@ async function userSignup(un,pw,name){const r=await fetch(C.url+"/auth/v1/signup
  if(!j.access_token)return {err:"confirm"};setSess("usr",j);
  try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name}})}catch(e){}return {ok:true}}
 async function userLogin(un,pw){const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw})});
- const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};setSess("usr",j);
+ const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
+ try{const ad=await fetch(C.url+"/rest/v1/admins?select=uid",{headers:{apikey:C.key,Authorization:"Bearer "+j.access_token}}).then(x=>x.ok?x.json():[]);
+  if(ad&&ad.length){setSess("adm",j);const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});return {ok:true,admin:true}}}catch(e){}
+ setSess("usr",j);
  let p=null;try{p=(await req("/rest/v1/profiles?select=*&id=eq."+j.user.id,{kind:"usr"}))[0]||null}catch(e){}
  if(!p){try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:(j.user.user_metadata||{}).name||un}})}catch(e){}}
  return {ok:true,profile:p}}
