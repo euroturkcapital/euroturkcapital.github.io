@@ -1383,8 +1383,10 @@ if(window.ETCDB){ETCDB.approvedComments().then(r=>{REV=r||[];reviews()});
  if(ETCDB.cloud){ETCDB.kvRefresh().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("etc_kvr")){sessionStorage.setItem("etc_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});
   if(ETCDB.hasUserSess())ETCDB.userTouch(window.ETCDEV||"")}}
 
+window.ETCX={apply:()=>apply(),SITE,KV,t,lang:()=>L,toast:m=>toast(m),slideIdx:()=>si};
 apply();
 }
 </script>
+<script src="js/edit.js"></script>
 </body>
 </html>
