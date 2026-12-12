@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EuroTurk Capital | اقامت و املاک یونان</title>
 <meta name="claude:search" content="A bilingual Persian and English real-estate website for a Greek Golden Visa and Athens property advisor. Visitors browse Athens projects, filter more than 100 Athens and Greece projects by area, budget and Golden Visa route, compare up to four properties, use cost and return calculators, keep an account with liked projects, and ask an AI assistant. Deep navy design with Greek blue accents.">
-<link rel="icon" type="image/png" href="img/icon64.png"><link rel="apple-touch-icon" href="img/icon180.png">
+<link rel="icon" type="image/png" href="img/icon64.png"><link rel="apple-touch-icon" href="img/apple180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1f4b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EuroTurk Capital">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -1398,6 +1399,23 @@ if(window.ETCDB){ETCDB.approvedComments().then(r=>{REV=r||[];reviews()});
 window.ETCX={apply:()=>apply(),SITE,KV,t,lang:()=>L,toast:m=>toast(m),slideIdx:()=>si};
 apply();
 }
+</script>
+<script>
+/* installable app: service worker + install guide */
+(function(){if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+ const fa=()=>document.documentElement.lang!=="en",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone)return;
+ let dis=0;try{dis=+localStorage.getItem("etc_inst_x")||0}catch(e){}if(Date.now()-dis<7*864e5)return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua);let deferred=null;
+ const st=document.createElement("style");st.textContent=`.inst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#0b1f4b,#123a86);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.4),0 0 0 1.5px #c08a2a;font:600 14px/1.6 Vazirmatn,sans-serif;max-width:520px;margin:0 auto}
+ .inst img{width:46px;height:46px;border-radius:12px;flex:none}.inst div{flex:1}.inst b{display:block;font-size:15px}.inst small{color:#d6e2ff}.inst .ib{border:0;border-radius:12px;padding:9px 14px;font:800 14px Vazirmatn,sans-serif;background:linear-gradient(135deg,#ffd978,#c08a2a);color:#1a1300;cursor:pointer}
+ .inst .ix{border:0;background:none;color:#fff;font-size:20px;cursor:pointer;padding:4px 6px}.inst svg{vertical-align:-4px}@media(min-width:901px){.inst{bottom:24px;left:auto;right:24px}}`;document.head.appendChild(st);
+ const SH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+ function show(html,act){if(document.querySelector(".inst"))return;const d=document.createElement("div");d.className="inst";d.setAttribute("role","dialog");d.innerHTML=`<img src="img/app192.png" alt=""><div>${html}</div>${act?`<button class="ib" type="button">${fa()?"نصب":"Install"}</button>`:""}<button class="ix" type="button" aria-label="close">✕</button>`;document.body.appendChild(d);
+  d.querySelector(".ix").onclick=()=>{try{localStorage.setItem("etc_inst_x",String(Date.now()))}catch(e){}d.remove()};const b=d.querySelector(".ib");if(b)b.onclick=async()=>{d.remove();if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null}}}
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;setTimeout(()=>show(fa()?"<b>اپلیکیشن EuroTurk Capital</b><small>سایت را مثل یک اپ روی گوشی نصب کنید</small>":"<b>EuroTurk Capital app</b><small>Install the site as an app</small>",true),6000)});
+ if(safari)setTimeout(()=>show(fa()?`<b>نصب اپلیکیشن روی آیفون</b><small>دکمهٔ اشتراک‌گذاری ${SH} پایین Safari را بزنید، بعد «Add to Home Screen».</small>`:`<b>Install on iPhone</b><small>Tap Share ${SH} in Safari, then “Add to Home Screen”.</small>`,false),6000);
+ else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
+})();
 </script>
 <script src="js/edit.js?v=1797110180"></script>
 </body>

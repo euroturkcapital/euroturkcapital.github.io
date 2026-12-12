@@ -1,0 +1,19 @@
+{
+  "name": "EuroTurk Capital | اقامت و املاک یونان",
+  "short_name": "EuroTurk Capital",
+  "description": "پروژه‌های آتن و یونان، گلدن ویزا، مقایسه و مشاوره فارسی",
+  "lang": "fa",
+  "dir": "rtl",
+  "id": "/greece/",
+  "start_url": "/greece/?source=app",
+  "scope": "/greece/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06162f",
+  "theme_color": "#0b1f4b",
+  "icons": [
+    {"src": "img/app192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/app512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/app512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
