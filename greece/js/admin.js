@@ -57,7 +57,7 @@ function shell(){const nNew=DATA.leads.filter(l=>l.st==="new").length,nC=DATA.co
  hb.onclick=()=>tog(!side.classList.contains("open"));sc.onclick=()=>tog(false);
  root.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{tog(false);VIEW=b.dataset.v;try{history.replaceState(null,"","#"+VIEW)}catch(e){}render();scrollTo(0,0)});
  document.getElementById("lo").onclick=logout}
-function head(t,extra=""){return `<div class="top"><h2>${t}</h2><div class="tools">${extra}<button class="btn s" data-reload>↻ بروزرسانی</button></div></div>
+function head(t,extra=""){return `<div class="top"><h2>${t}</h2><div class="tools">${extra}<button class="btn s" data-reload>${svgI("ref",16)}بروزرسانی</button></div></div>
  <div class="mode ${DB.cloud?"c":"l"}">${DB.cloud?"✓ متصل به دیتابیس آنلاین؛ داده‌ها مربوط به همهٔ بازدیدکننده‌ها و همهٔ دستگاه‌هاست.":"حالت پیش‌نمایش (لینک Claude): داده‌ها فقط مربوط به همین دستگاه است و IP ثبت نمی‌شود. نسخهٔ کامل روی euroturkcapital.github.io/greece است."}</div>`}
 async function load(){const tasks=["visits","leads","comments","profiles"].map(async k=>{try{DATA[k]=await DB.list(k,{limit:k==="visits"?5000:2000,order:k==="profiles"?"created_at.desc":"t.desc"})||[]}catch(e){DATA[k]=[];console.warn(k,e)}});
  try{KV=await DB.kvRefresh()}catch(e){}await Promise.all(tasks)}
@@ -69,7 +69,7 @@ async function start(){root.innerHTML=`<div class="login"><div class="lbox"><img
 const V={};
 const cnt=(a,f)=>{const o={};a.forEach(x=>{const k=f(x)||"نامشخص";o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
 const HOME=location.pathname.replace(/admin\.html$/,"")||"./";
-const KIC={eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',usr:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/>',
+const KIC={ref:'<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/>',ar:'<path d="M9 18l6-6-6-6"/>',al:'<path d="M15 18l-6-6 6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',usr:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/>',
  msg:'<path d="M4 4h16v12H7l-3 3z"/>',star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',bld:'<path d="M3 21h18M5 21V7l7-4 7 4v14M10 21v-4h4v4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'};
 const svgI=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIC[k]}</svg>`;
@@ -102,7 +102,7 @@ V.dash=m=>{const v=DATA.visits,now=new Date(),today=dayKey(now);
  <p>${ld?`${nf(ld)} درخواست جدید منتظر پیگیری است.`:"درخواست جدیدی منتظر نیست."} ${cw?`${nf(cw)} نظر منتظر تأیید.`:""}</p>
  <div class="qa"><button data-go="projects" data-add>${svgI("plus",18)}افزودن پروژه</button><button data-go="leads">${svgI("msg",18)}درخواست‌ها</button><button data-go="content">${svgI("pen",18)}ویرایش متن‌ها</button><button data-go="media">${svgI("img",18)}عکس‌های صفحهٔ اول</button></div></div>
  <img src="img/logo.jpg" alt=""></section>
- <div class="mode ${DB.cloud?"c":"l"}">${DB.cloud?"● متصل به دیتابیس آنلاین؛ داده‌ها مربوط به همهٔ بازدیدکننده‌ها است.":"حالت پیش‌نمایش: داده‌ها فقط مربوط به همین دستگاه است."}<button class="btn s" data-reload>↻ بروزرسانی</button></div>
+ <div class="mode ${DB.cloud?"c":"l"}">${DB.cloud?"● متصل به دیتابیس آنلاین؛ داده‌ها مربوط به همهٔ بازدیدکننده‌ها است.":"حالت پیش‌نمایش: داده‌ها فقط مربوط به همین دستگاه است."}<button class="btn s" data-reload>${svgI("ref",16)}بروزرسانی</button></div>
  <div class="kpis">
  ${K("eye","#f3c24f","بازدید امروز",nf(byDay[today]||0),`${nf(uniq)} بازدیدکنندهٔ یکتا`,spark(last7,"#f3c24f"))}
  ${K("up","#2fbf71","بازدید ۷ روز اخیر",nf(w1),gr==null?"—":`<em class="${gr>=0?"up":"dn"}">${gr>=0?"▲":"▼"} ${nf(Math.abs(gr))}٪</em> نسبت به هفتهٔ قبل`,spark(days.map(d=>byDay[d]||0),"#2fbf71"))}
@@ -176,8 +176,8 @@ V.projects=m=>{const q=(Q.p||"").toLowerCase(),all=projects(),rows=all.filter(p=
  m.querySelectorAll("[data-pr]").forEach(b=>b.onclick=async()=>{const o=pov();o.del=(o.del||[]).filter(c=>c!==b.dataset.pr);await saveKV("pov",o);render()})};
 function rowsHTML(kind,list){
  if(kind==="u")return list.map(u=>`<div class="r ur"><input value="${E(u[0]||"")}" placeholder="نوع واحد"><input type="number" value="${u[1]??""}" placeholder="خواب"><input type="number" step="0.1" value="${u[2]??""}" placeholder="متراژ"><input type="number" value="${u[3]??""}" placeholder="قیمت €">
-  <select>${Object.entries(UST).map(([k,v])=>`<option value="${k}" ${u[4]===k?"selected":""}>${v}</option>`).join("")}</select><input value="${E(u[5]||"")}" placeholder="طبقه"><button class="btn s r" data-rm type="button">✕</button></div>`).join("");
- return list.map(d=>`<div class="r ${kind==="d"?"dr":"fr"}"><input value="${E(d[0]||"")}" placeholder="عنوان"><${kind==="d"?"textarea rows=2":"input"} placeholder="متن" ${kind==="d"?"":`value="${E(d[1]||"")}"`}>${kind==="d"?E(d[1]||"")+"</textarea>":""}<button class="btn s r" data-rm type="button">✕</button></div>`).join("")}
+  <select>${Object.entries(UST).map(([k,v])=>`<option value="${k}" ${u[4]===k?"selected":""}>${v}</option>`).join("")}</select><input value="${E(u[5]||"")}" placeholder="طبقه"><button class="btn s r" data-rm type="button" aria-label="delete">${svgI("x",15)}</button></div>`).join("");
+ return list.map(d=>`<div class="r ${kind==="d"?"dr":"fr"}"><input value="${E(d[0]||"")}" placeholder="عنوان"><${kind==="d"?"textarea rows=2":"input"} placeholder="متن" ${kind==="d"?"":`value="${E(d[1]||"")}"`}>${kind==="d"?E(d[1]||"")+"</textarea>":""}<button class="btn s r" data-rm type="button" aria-label="delete">${svgI("x",15)}</button></div>`).join("")}
 function readRows(box,kind){return [...box.querySelectorAll(".r")].map(r=>{const f=[...r.querySelectorAll("input,select,textarea")].map(x=>x.value);
  if(kind==="u")return [f[0],f[1]===""?null:+f[1],f[2]===""?null:+f[2],f[3]===""?null:+f[3],f[4],f[5]];return [f[0],f[1]]}).filter(r=>kind==="u"?r[0]||r[3]:r[0]||r[1])}
 function editP(p,isNew){p=JSON.parse(JSON.stringify(p));let imgs=[...(p.img||[])];
@@ -199,7 +199,7 @@ function editP(p,isNew){p=JSON.parse(JSON.stringify(p));let imgs=[...(p.img||[])
  <div><h3>متن توضیحات</h3><div class="rows" id="fD">${rowsHTML("d",p.desc||[])}</div><button class="btn s" type="button" data-add="d">＋ پاراگراف</button></div>
  <div class="tools"><button class="btn g" id="fSave">ذخیره روی سایت</button>${!isNew&&p._st==="edit"&&BASE.some(b=>b.code===p.code)?`<button class="btn r" id="fReset">برگرداندن به نسخهٔ اصلی</button>`:""}<button class="btn" data-close>انصراف</button></div>`);
  const ph=mp.querySelector("#fPh");
- const drawPh=()=>{ph.innerHTML=imgs.map((x,i)=>`<figure><img src="${E(IMG(x))}" alt=""><div><button class="btn s" type="button" data-mv="${i},-1">→</button><button class="btn s" type="button" data-mv="${i},1">←</button><button class="btn s r" type="button" data-dl="${i}">حذف</button></div></figure>`).join("")||`<p style="color:var(--mut)">عکسی ندارد</p>`;
+ const drawPh=()=>{ph.innerHTML=imgs.map((x,i)=>`<figure><img src="${E(IMG(x))}" alt=""><div><button class="btn s" type="button" data-mv="${i},-1" aria-label="right">${svgI("ar",16)}</button><button class="btn s" type="button" data-mv="${i},1" aria-label="left">${svgI("al",16)}</button><button class="btn s r" type="button" data-dl="${i}">حذف</button></div></figure>`).join("")||`<p style="color:var(--mut)">عکسی ندارد</p>`;
   ph.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.mv.split(",").map(Number),j=i+d;if(j<0||j>=imgs.length)return;[imgs[i],imgs[j]]=[imgs[j],imgs[i]];drawPh()});
   ph.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.dl,1);drawPh()})};drawPh();
  const up=async files=>{for(const f of files){if(!/^image\//.test(f.type))continue;if(f.size>8e6){toast("حجم عکس بیشتر از ۸ مگابایت است");continue}
