@@ -522,6 +522,7 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 .ann{background:linear-gradient(90deg,#b8862a,#f3c24f);color:#0b1f4b;text-align:center;font-weight:800;padding:8px 14px;font-size:14px}
 #reviews{padding:56px 0}.revl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}.rev{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.rev blockquote{margin:0 0 10px;line-height:1.8}.rev figcaption{color:var(--mut);font-size:14px;font-weight:700}
 .revf{display:grid;gap:10px;max-width:620px}.revf input,.revf textarea{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.revf small{color:var(--mut)}
+.admv{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}.admv img{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 3px #c08a2a,0 0 30px #f3c24f55}.admv h3{margin:6px 0 0;font-size:22px}.admv p{margin:0;color:var(--mut)}.admv .btn{width:100%;justify-content:center}.bgold{background:linear-gradient(135deg,#ffd978,#c08a2a)!important;color:#1a1300!important;border:0!important}.avn{display:grid;gap:4px;width:100%;text-align:start;font-size:13px;color:var(--mut)}.avn span{display:flex;gap:6px}.avn input{flex:1;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.avn .btn{width:auto}
 .lw{white-space:nowrap;letter-spacing:-.2px;direction:ltr}.lw b,.lw i,.lw u{margin:0;letter-spacing:-.1px}.lw i{margin-inline-start:-.04em}.lgi{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1.5px #d9a93a,0 4px 12px rgba(0,0,0,.35)}
 .porb{position:absolute;inset:0;animation:spin 2.8s linear infinite reverse}.porb::after{content:"";position:absolute;top:-4px;left:50%;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd76a;box-shadow:0 0 12px #ffd76a}
 .porb.o2{animation-duration:4.2s;animation-direction:normal}.porb.o2::after{background:#fff;box-shadow:0 0 10px #fff;width:6px;height:6px}
@@ -1264,7 +1265,17 @@ function admBtn(){let b=document.getElementById("admB");b&&b.remove();b=null;con
  if(window.ETCDB&&!(window.ETCSEC&&ETCSEC.adminOn())){try{if(!sessionStorage.getItem("etc_vlog")){sessionStorage.setItem("etc_vlog","1");ETCDB.logVisit({vid,dev,br,os,lang:navigator.language||"",ref:document.referrer?document.referrer.split("/")[2]||"":"",page:location.pathname,w:innerWidth,usr:usr()})}}catch(e){}}
  document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;let txt="";try{txt=decodeURIComponent((a.href.split("text=")[1]||""))}catch(er){}
   window.ETCDB&&ETCDB.addLead({vid,dev,src:a.closest("#pm")?"project":a.closest("#assistant,.msgs")?"ai":"site",text:txt.slice(0,900),usr:usr()})},true)})();
-function acctBtn(){document.getElementById("acctLbl").textContent=USER?USER.name.split(" ")[0]:F("ورود / ثبت‌نام","Sign in")}
+const isAdm=()=>!!(window.ETCSEC&&ETCSEC.adminOn());
+const admName=()=>{try{return localStorage.getItem("etc_admname")||""}catch(e){return""}};
+function acctBtn(){document.getElementById("acctLbl").textContent=isAdm()?(admName()||F("مدیر سایت","Admin")):USER?USER.name.split(" ")[0]:F("ورود / ثبت‌نام","Sign in")}
+function admView(el){const nm=admName(),em=window.ETCDB?ETCDB.adminEmail():"";
+ el.innerHTML=`<div class="admv"><img src="img/logo.jpg" alt=""><h3>${F("سلام","Hello")} ${esc(nm||F("مدیر عزیز","admin"))}!</h3><p>${F("مدیر EuroTurk Capital، خوش آمدید","Welcome, EuroTurk Capital admin")}</p>${em?`<small class="ltr">${esc(em)}</small>`:""}
+ <a class="btn bgold" href="admin.html">${F("ورود به پنل ادمین","Open the admin panel")}</a><button class="btn" id="avEd">✎ ${F("ویرایش مستقیم سایت","Edit the site directly")}</button>
+ <label class="avn">${F("نام نمایشی شما","Your display name")}<span><input id="avN" value="${esc(nm)}" maxlength="30" placeholder="${F("مثلاً آیدا","e.g. Ayda")}"><button class="btn" id="avS">${F("ذخیره","Save")}</button></span></label>
+ <button class="btn ghost" id="avO">${F("خروج از حساب مدیر","Sign out of admin")}</button></div>`;
+ document.getElementById("avEd").onclick=()=>{closeAcct();const b=document.getElementById("edT");if(b&&!b.classList.contains("on"))b.click()};
+ document.getElementById("avS").onclick=()=>{try{localStorage.setItem("etc_admname",document.getElementById("avN").value.trim())}catch(e){}acctBtn();admView(el);toast(F("ذخیره شد ✓","Saved ✓"))};
+ document.getElementById("avO").onclick=()=>{window.ETCDB&&ETCDB.adminLogout();window.ETCSEC&&ETCSEC.adminOut();const b=document.getElementById("edT");if(b&&b.classList.contains("on"))b.click();admBtn();acctBtn();AMODE="in";acct();toast(F("از حساب مدیر خارج شدید","Signed out of admin"))}}
 function openAcct(){document.getElementById("drw").hidden=false;acct();document.body.style.overflow="hidden"}
 function closeAcct(){document.getElementById("drw").hidden=true;document.body.style.overflow=""}
 document.getElementById("acctBtn").onclick=openAcct;
@@ -1348,6 +1359,7 @@ function bindForm(){
  const x=document.getElementById("uX");if(x)x.onclick=()=>{window.ETCDB&&ETCDB.userDelete();const u=ACC.sess(),a=ACC.all();delete a[u];ACC.put(a);ACC.setSess("");USER=null;FAV=[];sel=[];try{["etc_user","etc_fav","etc_cmp"].forEach(k=>localStorage.removeItem(k))}catch(e){}CAT="all";AMODE="up";apply()}}
 function mini(p,kind){return `<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)}</small></div><button data-${kind}="${p.id}" aria-label="remove">✕</button></div>`}
 function acct(){const el=document.getElementById("drwC");
+ if(isAdm()&&!USER){admView(el);return}
  if(!USER||AT==="edit"){el.innerHTML=form(USER);bindForm();if(AT==="edit")AT="sug";return}
  const liked=P.filter(p=>FAV.includes(p.id)),sug=[...P].sort((a,b)=>score(b)-score(a)).filter(p=>score(p)>=5).slice(0,12);
  const goalsT=(USER.goals||[]).map(g=>GOALS.find(x=>x[0]===g)?.[1][L==="fa"?0:1]).filter(Boolean).join("، ");
