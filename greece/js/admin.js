@@ -10,6 +10,7 @@ const RG={south:"جنوب آتن",center:"مرکز آتن",riviera:"ریویرا
 const UST={av:"موجود",rs:"رزرو / فروخته",inq:"استعلام",ng:"در حال مذاکره",sn:"به‌زودی"};
 const GVT={ok:"دارای شرایط (تأییدشده)",claim:"به گفتهٔ سازنده",verify:"در حال بررسی"};
 const DEV={mobile:"موبایل",desktop:"کامپیوتر",tablet:"تبلت"};
+const CNM={IR:"ایران",TR:"ترکیه",GR:"یونان",DE:"آلمان",AE:"امارات",US:"آمریکا",GB:"انگلستان",CA:"کانادا",NL:"هلند",FR:"فرانسه"};const CN=c=>c?(CNM[c]||c):"—";
 const LST={new:"جدید",contacted:"تماس گرفته شد",done:"انجام شد",lost:"منصرف شد"};
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 const BASE=(window.GRD||[]).map(d=>JSON.parse(JSON.stringify(d)));
@@ -79,7 +80,7 @@ V.dash=m=>{const v=DATA.visits,now=new Date(),today=dayKey(now);
  <div class="kpi"><small>پروژه‌های فعال</small><b>${nf(P.length)}</b><i>${nf(av)} واحد موجود</i></div></div>
  <div class="box"><h3>رشد سایت: بازدید ۱۴ روز اخیر</h3><div class="bars">${days.map(d=>`<div><b>${byDay[d]?nf(byDay[d]):""}</b><span style="height:${(byDay[d]||0)/max*100}%"></span><em>${nf(+d.slice(8))}</em></div>`).join("")}</div></div>
  <div class="grid2"><div class="box"><h3>دستگاه</h3>${hbars(cnt(v,x=>x.dev),DEV)}</div><div class="box"><h3>مرورگر</h3>${hbars(cnt(v,x=>x.br))}</div>
- <div class="box"><h3>سیستم‌عامل</h3>${hbars(cnt(v,x=>x.os))}</div><div class="box"><h3>منبع ورود</h3>${hbars(cnt(v,x=>x.ref||"مستقیم"))}</div></div>
+ <div class="box"><h3>سیستم‌عامل</h3>${hbars(cnt(v,x=>x.os))}</div><div class="box"><h3>منبع ورود</h3>${hbars(cnt(v,x=>x.ref||"مستقیم"))}</div><div class="box"><h3>کشور</h3>${hbars(cnt(v.filter(x=>x.country),x=>CN(x.country)))}</div></div>
  <div class="box"><h3>آخرین درخواست‌ها</h3>${DATA.leads.slice(0,5).map(l=>`<p style="margin:6px 0">${lsPill(l.st)} <small>${dt(l.t)}</small> — ${E((l.text||"").slice(0,140))}</p>`).join("")||`<div class="empty">درخواستی ثبت نشده</div>`}</div>`};
 const lsPill=s=>`<span class="pill ${s==="new"?"new":s==="done"?"ok":"wait"}">${LST[s]||s}</span>`;
 V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.r)*864e5;
@@ -88,11 +89,11 @@ V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.
  <select id="vd"><option value="">همهٔ دستگاه‌ها</option><option value="mobile">موبایل</option><option value="desktop">کامپیوتر</option><option value="tablet">تبلت</option></select>
  <input id="vq" placeholder="جستجو: IP، مرورگر، کاربر…" value="${E(f.q||"")}"><button class="btn s" id="vcsv">کپی CSV</button><button class="btn s r" id="vclr">پاک‌کردن همه</button>`)+
  `<p>${nf(rows.length)} بازدید · ${nf(new Set(rows.map(r=>r.vid||r.ip)).size)} بازدیدکنندهٔ یکتا</p>
- <div class="scroll"><table><thead><tr><th>زمان</th><th>IP</th><th>کاربر</th><th>دستگاه</th><th>مرورگر</th><th>سیستم‌عامل</th><th>زبان</th><th>منبع</th><th>صفحه</th><th>شناسهٔ بازدیدکننده</th></tr></thead><tbody>
- ${rows.slice(0,800).map(x=>`<tr><td>${dt(x.t)}</td><td class="ltr">${E(x.ip||"—")}</td><td class="ltr">${E(x.usr||"—")}</td><td>${E(DEV[x.dev]||x.dev||"—")}</td><td>${E(x.br||"—")}</td><td>${E(x.os||"—")}</td><td class="ltr">${E(x.lang||"")}</td><td class="ltr">${E(x.ref||"مستقیم")}</td><td class="ltr">${E(x.page||"")}</td><td class="ltr">${E(x.vid||"")}</td></tr>`).join("")||`<tr><td colspan="10" class="empty">بازدیدی ثبت نشده</td></tr>`}</tbody></table></div>`;
+ <div class="scroll"><table><thead><tr><th>زمان</th><th>IP</th><th>کشور</th><th>کاربر</th><th>دستگاه</th><th>مرورگر</th><th>سیستم‌عامل</th><th>زبان</th><th>منبع</th><th>صفحه</th><th>شناسهٔ بازدیدکننده</th></tr></thead><tbody>
+ ${rows.slice(0,800).map(x=>`<tr><td>${dt(x.t)}</td><td class="ltr">${E(x.ip||"—")}</td><td>${E(CN(x.country))}</td><td class="ltr">${E(x.usr||"—")}</td><td>${E(DEV[x.dev]||x.dev||"—")}</td><td>${E(x.br||"—")}</td><td>${E(x.os||"—")}</td><td class="ltr">${E(x.lang||"")}</td><td class="ltr">${E(x.ref||"مستقیم")}</td><td class="ltr">${E(x.page||"")}</td><td class="ltr">${E(x.vid||"")}</td></tr>`).join("")||`<tr><td colspan="11" class="empty">بازدیدی ثبت نشده</td></tr>`}</tbody></table></div>`;
  const set=()=>{Q.v={r:vr.value,d:vd.value,q:vq.value};V.visits(m);bindReload(m)};const vr=m.querySelector("#vr"),vd=m.querySelector("#vd"),vq=m.querySelector("#vq");vr.value=f.r;vd.value=f.d;
  vr.onchange=set;vd.onchange=set;vq.onchange=set;
- m.querySelector("#vcsv").onclick=()=>copy(["time,ip,user,device,browser,os,lang,ref,page,vid"].concat(rows.map(x=>[x.t,x.ip,x.usr,x.dev,x.br,x.os,x.lang,x.ref,x.page,x.vid].map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(","))).join("\n"));
+ m.querySelector("#vcsv").onclick=()=>copy(["time,ip,country,user,device,browser,os,lang,ref,page,vid"].concat(rows.map(x=>[x.t,x.ip,x.country,x.usr,x.dev,x.br,x.os,x.lang,x.ref,x.page,x.vid].map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(","))).join("\n"));
  m.querySelector("#vclr").onclick=()=>ask("همهٔ بازدیدهای ثبت‌شده پاک شوند؟ این کار برگشت ندارد.",async()=>{await DB.clear("visits");DATA.visits=[];render()})};
 function bindReload(m){m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast("کپی شد ✓"),()=>toast("کپی نشد"))}
