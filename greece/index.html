@@ -264,6 +264,16 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
 /* support */
+.tkm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tkm button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:start;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:inherit;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
+.tkm button svg{grid-row:span 2;color:var(--mut);transition:color .25s}.tkm button b{font-size:14.5px}.tkm button small{color:var(--mut);font-size:12px;line-height:1.6}
+.tkm button:hover{transform:translateY(-2px)}
+.tkm button.on{border-color:var(--navy);box-shadow:0 0 0 4px color-mix(in srgb,var(--navy) 14%,transparent)}.tkm button.on svg{color:var(--navy)}
+.tkm button[data-tm=wa].on{border-color:#1faa59;box-shadow:0 0 0 4px rgba(31,170,89,.16)}.tkm button[data-tm=wa].on svg{color:#1faa59}
+@media(max-width:520px){.tkm button small{display:none}}
+.supf .btn.bwa{background:#1faa59}
+.tkh{margin:0;color:var(--mut);font-size:12.5px;text-align:center}
+.supf .two label[hidden]~label,.supf .two:has(label[hidden]){grid-template-columns:1fr}
 #support{padding-top:10px}
 .sup{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;position:relative}
 @media(max-width:860px){.sup{grid-template-columns:1fr}}
@@ -847,10 +857,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797118000"></script>
-<script src="js/cfg.js?v=1797118000"></script>
-<script src="js/db.js?v=1797118000"></script>
-<script src="js/sec.js?v=1797118000"></script>
+<script src="data/projects.js?v=1797119000"></script>
+<script src="js/cfg.js?v=1797119000"></script>
+<script src="js/db.js?v=1797119000"></script>
+<script src="js/sec.js?v=1797119000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1576,15 +1586,24 @@ function support(){const el=document.querySelector("#support .w");if(!el)return;
  <ul class="supl"><li>${F("پاسخ کارشناس واقعی، نه ربات","A real advisor replies, not a bot")}</li><li>${F("پاسخ مستقیم در واتساپ به شمارهٔ خودتان","Reply straight to your WhatsApp")}</li><li>${F("اطلاعات شما فقط برای پاسخ استفاده می‌شود","Your details are only used to reply")}</li></ul>
  ${mine.length?`<div class="supm"><b>${F("تیکت‌های شما","Your tickets")}</b>${mine.slice(-4).reverse().map(x=>`<div><span class="ltr">#${esc(x.tid)}</span> ${esc(x.sub)}<small>${new Date(x.t).toLocaleDateString(L==="fa"?"fa-IR":"en-GB")} · ${F("ارسال شد؛ پاسخ در واتساپ","Sent; reply on WhatsApp")}</small></div>`).join("")}</div>`:""}</div>
  <form class="supf box" id="tkF" novalidate>
+  <div class="tkm" role="radiogroup" aria-label="${F("روش ارسال","How to send")}"><button type="button" class="on" data-tm="tk" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><b>${F("ثبت تیکت","Send a ticket")}</b><small>${F("با شمارهٔ پیگیری؛ پاسخ را در واتساپ می‌گیرید","Get a tracking number; reply on WhatsApp")}</small></button><button type="button" data-tm="wa" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><b>${F("مستقیم در واتساپ","Straight to WhatsApp")}</b><small>${F("گفتگوی فوری با مشاور در واتساپ","Chat with an advisor right away")}</small></button></div>
   <div class="two"><label>${F("نام","Name")}<input id="tkN" autocomplete="name" value="${esc(USER&&USER.name||"")}" required></label><label>${F("شمارهٔ واتساپ","WhatsApp number")}<input id="tkP" type="tel" class="ltr" placeholder="+98 912 …" autocomplete="tel" value="${esc(USER&&USER.phone||"")}" required></label></div>
   <label>${F("موضوع","Subject")}<select id="tkS">${TSUB.map(s=>`<option value="${s[0]}">${L==="fa"?s[1]:s[2]}</option>`).join("")}</select></label>
   <label id="tkPw" hidden>${F("کد پروژه","Project code")}<input id="tkC" class="ltr" placeholder="GR-002" value="${esc(CURP||"")}"></label>
   <label>${F("متن پیام","Message")}<textarea id="tkM" rows="5" maxlength="650" placeholder="${F("سؤال یا درخواستتان را کامل بنویسید…","Describe your question or request…")}" required></textarea></label>
   <p class="aerr" id="tkE" role="alert"></p>
   <button class="btn" id="tkB">${F("ارسال تیکت","Send ticket")}</button>
+  <p class="tkh" id="tkH">${F("تیکت در پنل کارشناسان ثبت می‌شود و پاسخ را در واتساپ برایتان می‌فرستند.","Your ticket goes to our advisors, who reply on WhatsApp.")}</p>
  </form></div>`;
  const sS=document.getElementById("tkS"),pw=document.getElementById("tkPw");sS.onchange=()=>{pw.hidden=sS.value!=="proj"};
+ let TM="tk";const pL=document.getElementById("tkP").closest("label"),tb=document.getElementById("tkB"),th=document.getElementById("tkH");
+ const setTM=v=>{TM=v;document.querySelectorAll("[data-tm]").forEach(b=>{const on=b.dataset.tm===v;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});pL.hidden=v==="wa";tb.classList.toggle("bwa",v==="wa");tb.textContent=v==="wa"?F("ادامه در واتساپ","Continue in WhatsApp"):F("ارسال تیکت","Send ticket");th.textContent=v==="wa"?F("پیامتان آماده در واتساپ باز می‌شود؛ فقط «ارسال» را بزنید.","Your message opens ready in WhatsApp; just press Send."):F("تیکت در پنل کارشناسان ثبت می‌شود و پاسخ را در واتساپ برایتان می‌فرستند.","Your ticket goes to our advisors, who reply on WhatsApp.");document.getElementById("tkE").textContent=""};
+ document.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>setTM(b.dataset.tm));
  document.getElementById("tkF").onsubmit=async e=>{e.preventDefault();const n=document.getElementById("tkN").value.trim(),ph=document.getElementById("tkP").value.trim(),msg=document.getElementById("tkM").value.trim(),er=document.getElementById("tkE");
+  if(TM==="wa"){if(msg.length<3){er.textContent=F("لطفاً متن پیام را بنویسید.","Please write your message.");return}
+   const sub=TSUB.find(s=>s[0]===sS.value),pc=sS.value==="proj"?document.getElementById("tkC").value.trim():"";
+   const txt=(L==="fa"?`سلام${n?"، "+n+" هستم":""}.\nموضوع: ${sub[1]}${pc?" ("+pc+")":""}\n${msg}`:`Hi${n?", this is "+n:""}.\nSubject: ${sub[2]}${pc?" ("+pc+")":""}\n${msg}`);
+   const a=document.createElement("a");a.href=waLink(txt);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();return}
   if(n.length<2){er.textContent=F("لطفاً نامتان را بنویسید.","Please enter your name.");return}
   if(fa2en(ph).replace(/\D/g,"").length<8){er.textContent=F("شمارهٔ واتساپ را درست وارد کنید تا بتوانیم پاسخ دهیم.","Enter a valid WhatsApp number so we can reply.");return}
   if(msg.length<5){er.textContent=F("لطفاً متن پیام را بنویسید.","Please write your message.");return}
@@ -1684,6 +1703,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797118000"></script>
+<script src="js/edit.js?v=1797119000"></script>
 </body>
 </html>
