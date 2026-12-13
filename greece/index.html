@@ -860,10 +860,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797121000"></script>
-<script src="js/cfg.js?v=1797121000"></script>
-<script src="js/db.js?v=1797121000"></script>
-<script src="js/sec.js?v=1797121000"></script>
+<script src="data/projects.js?v=1797122000"></script>
+<script src="js/cfg.js?v=1797122000"></script>
+<script src="js/db.js?v=1797122000"></script>
+<script src="js/sec.js?v=1797122000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -902,10 +902,11 @@ const s=k=>S[L][k];
 const nf=n=>Number(n).toLocaleString(L==="fa"?"fa-IR":"en-US");
 const money=(n,c,d)=>{n=Number(n);if(d==="USD")return "$"+Math.round(n*RATES.eurusd).toLocaleString("en-US");if(d==="IRT"){const v=n*RATES.eurirt;return L==="fa"?(v>=1e9?nf((v/1e9).toFixed(1))+" میلیارد تومان":nf(Math.round(v/1e6))+" میلیون تومان"):(v>=1e9?(v/1e9).toFixed(1)+"bn toman":Math.round(v/1e6)+"m toman")}return "€"+Math.round(n).toLocaleString("en-US")};
 const intro=x=>{if(!USER||!USER.name)return x;const n=USER.name.trim(),fa=/[\u0600-\u06FF]/.test(x);
- const head=fa?`سلام، ${n} هستم${USER.phone?" ("+USER.phone+")":""}.`:`Hi, this is ${n}${USER.phone?" ("+USER.phone+")":""}.`;
+ let un="";try{un=localStorage.getItem("etc_sess")||""}catch(e){}const tag=un?(fa?` (نام کاربری: ${un})`:` (username: ${un})`):"";
+ const head=fa?`سلام، ${n} هستم${tag}.`:`Hi, this is ${n}${tag}.`;
  return head+"\n"+x.replace(/^سلام،?\s*/,"").replace(/^Hi,?\s*/i,"")};
 const UN=()=>USER&&USER.name?USER.name.trim():"",UP=()=>USER&&USER.phone?USER.phone.trim():"";
-const meChip=()=>UN()?`<div class="mechip"><span>👤</span>${F(`ارسال به نام <b>${esc(UN())}</b>`,`Sending as <b>${esc(UN())}</b>`)}${UP()?` · <span class="ltr">${esc(UP())}</span>`:""}</div>`:"";
+const meChip=()=>UN()?`<div class="mechip"><span>👤</span>${F(`ارسال به نام <b>${esc(UN())}</b>`,`Sending as <b>${esc(UN())}</b>`)}${(()=>{let u="";try{u=localStorage.getItem("etc_sess")||""}catch(e){}return u?` · <span class="ltr">@${esc(u)}</span>`:""})()}</div>`:"";
 const waLink=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent(intro(x));
 const tx=o=>o==null?"":(typeof o==="string"?o:o[L]);
 
@@ -1360,7 +1361,7 @@ function guide(){document.querySelector("#guide .w").innerHTML=`<div class="gbox
  <button class="btn bwa" id="gb">${F("دریافت راهنما","Get the guide")}</button><p class="note" style="color:#c9d8f2;margin:0">${F("شمارهٔ شما فقط برای ارسال راهنما و مشاوره استفاده می‌شود.","Your number is only used to send the guide and advice.")}</p></div></div></div>`;
  document.getElementById("gb").onclick=()=>{const n=document.getElementById("gn").value.trim(),p=document.getElementById("gp").value.trim();
   if(p.replace(/\D/g,"").length<8){document.getElementById("gp").focus();document.getElementById("gp").style.outline="3px solid #ffc93c";return}
-  window.open(waLink(UN()?F(`لطفاً راهنمای رایگان گلدن ویزا را برایم بفرستید.\nواتساپ: ${p}`,`Please send me the free Golden Visa guide.\nWhatsApp: ${p}`):F(`سلام، لطفاً راهنمای رایگان گلدن ویزا را برایم بفرستید.\nنام: ${n}\nواتساپ: ${p}`,`Hi, please send me the free Golden Visa guide.\nName: ${n}\nWhatsApp: ${p}`)),"_blank","noopener");
+  window.open(waLink(UN()?F("لطفاً راهنمای رایگان گلدن ویزا را برایم بفرستید.","Please send me the free Golden Visa guide."):F(`سلام، لطفاً راهنمای رایگان گلدن ویزا را برایم بفرستید.\nنام: ${n}\nواتساپ: ${p}`,`Hi, please send me the free Golden Visa guide.\nName: ${n}\nWhatsApp: ${p}`)),"_blank","noopener");
   document.getElementById("gform").innerHTML=`<div class="ok">✓ ${F("درخواست شما ثبت شد. راهنما را همین حالا دانلود کنید:","Request sent. Download the guide now:")}<br><a href="guide/golden-visa-guide-fa.pdf" target="_blank" rel="noopener">⬇ ${F("دانلود PDF راهنما","Download the PDF guide")}</a></div>`}}
 
 /* team & trust */
@@ -1708,6 +1709,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797121000"></script>
+<script src="js/edit.js?v=1797122000"></script>
 </body>
 </html>
