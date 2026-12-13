@@ -263,6 +263,41 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swap{0%{opacity:0;transform:translateX(30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
+/* welcome card */
+.wlc{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:18px}
+.wlc-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(11,31,75,.55),rgba(3,10,25,.72));backdrop-filter:blur(6px);animation:fadeIn .4s both}
+.wlc-c{position:relative;width:min(440px,100%);padding:34px 26px 24px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(160deg,#12306e 0%,#0b1f4b 55%,#081733 100%);border:1px solid rgba(201,162,74,.55);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 6px rgba(201,162,74,.08),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden;animation:wlcIn .75s cubic-bezier(.2,1.35,.35,1) backwards}
+.wlc-c::before{content:"";position:absolute;inset:-40% -40% auto;height:220px;background:conic-gradient(from 180deg,transparent,rgba(201,162,74,.35),transparent 40%);animation:spin 6s linear infinite;opacity:.6;pointer-events:none}
+.wlc-c::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 48%,transparent 62%);transform:translateX(-120%);animation:wlcSh 1.4s .55s ease-out forwards;pointer-events:none}
+@keyframes wlcIn{0%{opacity:0;transform:translateY(40px) scale(.85) rotateX(18deg)}100%{opacity:1;transform:none}}
+@keyframes wlcSh{to{transform:translateX(120%)}}
+.wlc-lg{position:relative;width:92px;height:92px;margin:0 auto 14px;animation:wlcLg .9s .15s cubic-bezier(.2,1.5,.35,1) backwards}
+.wlc-lg img{position:relative;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 3px #c9a24a,0 0 34px rgba(201,162,74,.65)}
+.wlc-lg .wr{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(201,162,74,.7);animation:wlcR 1.8s .3s ease-out infinite}.wlc-lg .r2{animation-delay:1.2s;border-color:rgba(79,134,247,.7)}
+@keyframes wlcLg{from{transform:scale(0) rotate(-200deg)}to{transform:none}}
+@keyframes wlcR{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.wsp{position:absolute;left:50%;top:80px;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f3d98b;box-shadow:0 0 8px #c9a24a;opacity:0;transform:rotate(var(--a)) translateY(0);animation:wsp 1.1s calc(.35s + var(--d)) cubic-bezier(.15,.8,.3,1) forwards}
+.wsp:nth-child(3n){background:#8cbcff;box-shadow:0 0 8px #4f86f7}.wsp:nth-child(4n){background:#ff8a8a}
+@keyframes wsp{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-120px) scale(.3)}}
+.wlc-k{position:relative;display:inline-block;font-size:12.5px;font-weight:800;color:#0b1f4b;background:linear-gradient(90deg,#c9a24a,#f3d98b);border-radius:20px;padding:4px 12px;animation:pmItem .5s .35s cubic-bezier(.16,1,.3,1) backwards}
+.wlc-c h3{position:relative;margin:12px 0 6px;font-size:26px;font-weight:900;background:linear-gradient(90deg,#fff,#f3d98b,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pmItem .55s .45s cubic-bezier(.16,1,.3,1) backwards,wlcG 3s 1s linear infinite}
+@keyframes wlcG{to{background-position:-200% 0}}
+.wlc-c p{position:relative;margin:0 auto;max-width:36ch;color:#d6e2ff;font-size:14.5px;line-height:1.9;animation:pmItem .55s .55s cubic-bezier(.16,1,.3,1) backwards}
+.wlc-a{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;animation:pmItem .55s .65s cubic-bezier(.16,1,.3,1) backwards}
+.wbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;transition:transform .25s,background .25s}
+.wbtn:hover{transform:translateY(-2px);background:rgba(255,255,255,.16)}
+.wbtn.g{background:linear-gradient(90deg,#c9a24a,#f3d98b);color:#0b1f4b;border:0;box-shadow:0 8px 22px rgba(201,162,74,.4)}
+.wlc-x{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;z-index:2}
+.wlc-t{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1e5bd8,#c9a24a,#e04848);transform-origin:right;animation:wlcT 5.2s linear forwards}
+[dir=ltr] .wlc-t{transform-origin:left}.wlc.hold .wlc-t{animation-play-state:paused;opacity:0;transition:opacity .3s}
+@keyframes wlcT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.wlc.out .wlc-bg{animation:fadeOut .45s both}.wlc.out .wlc-c{animation:wlcOut .45s cubic-bezier(.7,0,.84,0) both}
+@keyframes wlcOut{to{opacity:0;transform:translateY(-30px) scale(.9);filter:blur(6px)}}
+@media(prefers-reduced-motion:reduce){.wlc *,.wlc-c::before,.wlc-c::after{animation:none!important}}
+.hello{position:relative}
+.aoutT{position:absolute;top:0;inset-inline-end:0;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:#d33;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.drwp .btn.aoutB{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
 /* ===== multi-page ===== */
 .pgoff{display:none!important}
 body:not([data-page=home]) main>section:first-of-type,body:not([data-page=home]) .pgfirst{padding-top:40px}
@@ -795,10 +830,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797116000"></script>
-<script src="js/cfg.js?v=1797116000"></script>
-<script src="js/db.js?v=1797116000"></script>
-<script src="js/sec.js?v=1797116000"></script>
+<script src="data/projects.js?v=1797117000"></script>
+<script src="js/cfg.js?v=1797117000"></script>
+<script src="js/db.js?v=1797117000"></script>
+<script src="js/sec.js?v=1797117000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1424,7 +1459,7 @@ function form(u){const d=u||{name:"",phone:"",ctry:"both",goals:["res"],bud:4000
  <label>${F("بودجه","Budget")}<select id="uB">${BUD.map(b=>`<option value="${b[0]}" ${+d.bud===b[0]?"selected":""}>${b[1][L==="fa"?0:1]}</option>`).join("")}</select></label>
  <p class="aerr" id="aErr" role="alert"></p>
  <button class="btn" id="uS">${u?F("ذخیرهٔ تغییرات","Save changes"):F("ساخت حساب","Create account")}</button>
- ${u?`<button class="btn ghost" id="uX">${F("حذف حساب","Delete account")}</button>`:""}
+ ${u?`<button class="btn aoutB" id="uO" type="button">${F("خروج از حساب","Sign out")}</button><button class="btn ghost" id="uX">${F("حذف حساب","Delete account")}</button>`:""}
  <p class="privacy">${F("در این نسخهٔ نمونه، حساب روی همین مرورگر نگه داشته می‌شود و رمز به‌صورت رمزنگاری‌شده ذخیره می‌شود. در نسخهٔ نهایی همین حساب به دیتابیس آنلاین وصل می‌شود تا از هر گوشی و کامپیوتری وارد شوید.","In this sample the account is kept in this browser and the password is stored hashed. In the final version the same account connects to an online database so you can sign in from any device.")}</p>`}
 function aerr(m){const e=document.getElementById("aErr");if(e){e.textContent=m;replay(e,"pop")}}
 function bindForm(){
@@ -1435,11 +1470,11 @@ function bindForm(){
    const S=window.ETCSEC,bad=F("نام کاربری یا رمز عبور درست نیست.","Wrong username or password."),lk=sec=>aerr(F(`به‌خاطر تلاش‌های ناموفق، ورود تا ${nf(Math.ceil(sec/60))} دقیقه قفل است.`,`Too many failed attempts. Try again in ${Math.ceil(sec/60)} min.`));
    if(!un||!pw){aerr(bad);return}lS.disabled=true;
    try{
-   if(S&&S.isAdminName(un)){if(S.locked("@adm")){lk(S.locked("@adm"));return}const r=window.ETCDB?await ETCDB.adminLogin(un,pw):{err:"local"};if(!r.ok&&r.err==="local"){aerr(F("ورود مدیر فقط در نسخهٔ آنلاین سایت ممکن است.","Admin sign-in works on the online site only."));return}if(!r.ok&&(r.err==="bad"||r.err==="notadmin")){S.fail("@adm");r.sec=S.locked("@adm")}if(r.ok){acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();toast(F("ورود مدیر سایت ✓ دکمهٔ «پنل ادمین» کنار دکمهٔ AI است.","Admin signed in ✓ Use the Admin panel button."));return}r.err==="net"?aerr(F("به سرور وصل نشد (اینترنت یا فیلترینگ). ","Could not reach the server. ")+(r.msg||"")):r.err==="db"?aerr(F("ورود انجام شد ولی جدول مدیران خوانده نشد: ","Signed in but the admins table could not be read: ")+(r.msg||"")):r.err==="rate"?aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little.")):r.sec?lk(r.sec):aerr(bad);return}
+   if(S&&S.isAdminName(un)){if(S.locked("@adm")){lk(S.locked("@adm"));return}const r=window.ETCDB?await ETCDB.adminLogin(un,pw):{err:"local"};if(!r.ok&&r.err==="local"){aerr(F("ورود مدیر فقط در نسخهٔ آنلاین سایت ممکن است.","Admin sign-in works on the online site only."));return}if(!r.ok&&(r.err==="bad"||r.err==="notadmin")){S.fail("@adm");r.sec=S.locked("@adm")}if(r.ok){acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();welcome("admin");return}r.err==="net"?aerr(F("به سرور وصل نشد (اینترنت یا فیلترینگ). ","Could not reach the server. ")+(r.msg||"")):r.err==="db"?aerr(F("ورود انجام شد ولی جدول مدیران خوانده نشد: ","Signed in but the admins table could not be read: ")+(r.msg||"")):r.err==="rate"?aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little.")):r.sec?lk(r.sec):aerr(bad);return}
    if(S&&S.locked(un)){lk(S.locked(un));return}
    if(window.ETCDB&&ETCDB.cloud){const r=await ETCDB.userLogin(un,pw);
     if(!r.ok){if(r.err==="rate")aerr(F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little."));else if(S&&S.fail(un))lk(S.locked(un));else aerr(bad);return}
-    if(r.admin){S&&S.ok(un);acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();toast(F("ورود مدیر سایت ✓ دکمهٔ «پنل ادمین» کنار دکمهٔ AI است.","Admin signed in ✓ Use the Admin panel button."));return}
+    if(r.admin){S&&S.ok(un);acctBtn();admBtn();document.getElementById("lP").value="";closeAcct();welcome("admin");return}
     S&&S.ok(un);const d=(r.profile&&r.profile.data)||{},all=ACC.all();all[un]={cloud:1,user:d.user||{name:(r.profile&&r.profile.name)||un},fav:d.fav||[],cmp:d.cmp||[],created:r.profile?String(r.profile.created_at).slice(0,10):""};ACC.put(all);ETCDB.userTouch(window.ETCDEV||"")}
    else{
    const a=ACC.all()[un];const h=a?await phash(pw,a.s,a.it):await phash(pw,"x");
@@ -1447,7 +1482,7 @@ function bindForm(){
    S&&S.ok(un);}
    }finally{lS.disabled=false}
    const gf=[...FAV];ACC.setSess(un);loadAcct(un);if(gf.length){FAV=[...new Set([...FAV,...gf])];try{localStorage.setItem("etc_fav",JSON.stringify(FAV))}catch(e){}syncAcct()}
-   AT="sug";CAT="foru";apply();closeAcct();toast(F(`خوش آمدید ${USER&&USER.name?USER.name.split(" ")[0]:""}`,`Welcome back ${USER&&USER.name?USER.name.split(" ")[0]:""}`))};
+   AT="sug";CAT="foru";apply();closeAcct();welcome("user")};
   lS.onclick=go;document.getElementById("lP").onkeydown=e=>{if(e.key==="Enter")go()};return}
  const G=document.getElementById("uG");
  G.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;DRAFT.goals=DRAFT.goals.includes(v)?DRAFT.goals.filter(x=>x!==v):[...DRAFT.goals,v];b.classList.toggle("on")};
@@ -1466,7 +1501,8 @@ function bindForm(){
    const s=window.ETCSEC?ETCSEC.salt():Math.random().toString(36).slice(2)+Date.now().toString(36),a=ACC.all();a[un]={s,it:310000,h:await phash(pw,s,310000),created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}}
   else if(n.length<2){aerr(F("نام خود را بنویسید.","Please enter your name."));return}
   USER={...DRAFT,name:n,phone:document.getElementById("uP").value.trim(),bud:+document.getElementById("uB").value,since:USER?.since||new Date().toISOString().slice(0,10)};
-  try{localStorage.setItem("etc_user",JSON.stringify(USER))}catch(e){}syncAcct();if(isNew){CAT="foru";toast(F("حساب شما ساخته شد ✓","Account created ✓"))}AT="sug";apply();if(isNew)closeAcct()};
+  try{localStorage.setItem("etc_user",JSON.stringify(USER))}catch(e){}syncAcct();if(isNew){CAT="foru";setTimeout(()=>welcome("new"),450)}AT="sug";apply();if(isNew)closeAcct()};
+ {const o=document.getElementById("uO");if(o)o.onclick=logout}
  const x=document.getElementById("uX");if(x)x.onclick=()=>{window.ETCDB&&ETCDB.userDelete();const u=ACC.sess(),a=ACC.all();delete a[u];ACC.put(a);ACC.setSess("");USER=null;FAV=[];sel=[];try{["etc_user","etc_fav","etc_cmp"].forEach(k=>localStorage.removeItem(k))}catch(e){}CAT="all";AMODE="up";apply()}}
 function mini(p,kind){return `<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)}</small></div><button data-${kind}="${p.id}" aria-label="remove">✕</button></div>`}
 function acct(){const el=document.getElementById("drwC");
@@ -1478,14 +1514,14 @@ function acct(){const el=document.getElementById("drwC");
     :(sug.length?sug.map(p=>`<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)} · ${F("امتیاز تناسب","match")} ${nf(score(p))}/۸</small></div><a href="#greece" data-close>›</a></div>`).join(""):`<p class="note">${F("فعلاً پروژه‌ای با علایق شما جور نیست. بودجه یا کشور را تغییر دهید.","No project matches your interests yet. Try another budget or country.")}</p>`);
  const msg=F(`مشخصات من:\nهدف: ${goalsT}\nبودجه: ${BUD.find(b=>b[0]===+USER.bud)[1][0]}\nلایک‌شده‌ها: ${liked.map(p=>p.code).join("، ")||"-"}`,`My profile:\nGoals: ${goalsT}\nBudget: ${BUD.find(b=>b[0]===+USER.bud)[1][1]}\nLiked: ${liked.map(p=>p.code).join(", ")||"-"}`);
  el.innerHTML=`<h3 id="drwT">${F("حساب من","My account")}</h3>
- <div class="hello"><b>${esc(USER.name)}</b> <small class="ltr">@${esc(ACC.sess())}</small><br><small class="ltr">${esc(USER.phone||"")}</small><br><small>${esc(goalsT)} · ${BUD.find(b=>b[0]===+USER.bud)[1][L==="fa"?0:1]}</small></div>
+ <div class="hello"><button class="aoutT" id="aOut2" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>${F("خروج","Sign out")}</button><b>${esc(USER.name)}</b> <small class="ltr">@${esc(ACC.sess())}</small><br><small class="ltr">${esc(USER.phone||"")}</small><br><small>${esc(goalsT)} · ${BUD.find(b=>b[0]===+USER.bud)[1][L==="fa"?0:1]}</small></div>
  <div class="ptab2"><button data-at="sug" class="${AT==="sug"?"on":""}">${F("برای شما","For you")} (${nf(sug.length)})</button><button data-at="fav" class="${AT==="fav"?"on":""}">♥ ${nf(liked.length)}</button><button data-at="edit">${F("ویرایش","Edit")}</button></div>
  ${body}
  ${liked.length>1?`<button class="btn" id="aCmp">${F("مقایسهٔ لایک‌شده‌ها","Compare liked projects")}</button>`:""}
  <a class="btn bwa" target="_blank" rel="noopener" href="${waLink(msg)}">${F("ارسال مشخصاتم برای مشاور","Send my profile to an advisor")}</a>
  <button class="btn ghost" id="aOut">${F("خروج از حساب","Sign out")}</button>
  <p class="privacy">${F("پیام‌های واتساپ سایت از این پس با نام شما شروع می‌شوند.","WhatsApp messages from this site now start with your name.")}</p>`;
- el.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{AT=b.dataset.at;acct()});document.getElementById("aOut").onclick=logout;
+ el.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{AT=b.dataset.at;acct()});document.getElementById("aOut").onclick=logout;{const o2=document.getElementById("aOut2");if(o2)o2.onclick=logout}
  const c=document.getElementById("aCmp");if(c)c.onclick=()=>{sel=liked.map(p=>p.id).slice(-MAXC);saveSel();lists();compare();closeAcct();document.querySelector('[data-p="pp"]').click();document.getElementById("compare").scrollIntoView({behavior:"smooth"})}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-fav]")&&!document.getElementById("drw").hidden)setTimeout(acct,0)});
 
@@ -1510,6 +1546,35 @@ if(window.ETCDB){ETCDB.approvedComments().then(r=>{REV=r||[];reviews()});
  if(ETCDB.cloud){ETCDB.kvRefresh().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("etc_kvr")){sessionStorage.setItem("etc_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});
   if(ETCDB.hasUserSess())ETCDB.userTouch(window.ETCDEV||"")}}
 
+
+/* ===== welcome card after sign-in ===== */
+function welcome(kind){document.querySelectorAll(".wlc").forEach(x=>x.remove());
+ const hr=new Date().getHours(),fa=L==="fa";
+ const greet=hr<5?F("شب بخیر","Good evening"):hr<12?F("صبح بخیر","Good morning"):hr<17?F("ظهر بخیر","Good afternoon"):hr<20?F("عصر بخیر","Good evening"):F("شب بخیر","Good evening");
+ const adm=kind==="admin",nm=adm?(admName()||F("مدیر عزیز","Admin")):(USER&&USER.name?USER.name.split(" ")[0]:"");
+ const fv=(FAV||[]).length,sg=USER?P.filter(p=>typeof score==="function"&&score(p)>=5).length:0;
+ const title=kind==="new"?F(`خوش آمدید ${nm}!`,`Welcome, ${nm}!`):`${greet}${nm?F("، ",", ")+nm:""}!`;
+ const sub=adm?F("به پنل مدیریت EuroTurk Capital خوش آمدید. همه‌چیز آماده است؛ از اینجا سایت را مدیریت و ویرایش کنید.","Welcome to the EuroTurk Capital admin. Everything is ready: manage and edit the site from here.")
+  :kind==="new"?F("حساب شما ساخته شد. از این به بعد لایک‌ها و مقایسه‌هایتان روی هر دستگاهی با شماست و پروژه‌های مناسب شما را پیشنهاد می‌کنیم.","Your account is ready. Your likes and comparisons now follow you, and we'll suggest projects that fit you.")
+  :F("خوشحالیم که دوباره شما را می‌بینیم. لایک‌ها و مقایسه‌هایتان سر جایشان هستند.","Good to see you again. Your likes and comparisons are right where you left them.");
+ const chips=adm?[["#",F("پنل ادمین","Admin panel"),"admin.html"],["edit",F("ویرایش سایت","Edit site")]]
+  :[["foru",F(`پیشنهادهای شما${sg?" ("+nf(sg)+")":""}`,`For you${sg?" ("+sg+")":""}`)],["fav",F(`لایک‌ها (${nf(fv)})`,`Likes (${fv})`)]];
+ const d=document.createElement("div");d.className="wlc"+(adm?" adm":"");d.setAttribute("role","status");
+ d.innerHTML=`<div class="wlc-bg"></div><div class="wlc-c">${Array.from({length:14},(_,i)=>`<i class="wsp" style="--a:${i*360/14}deg;--d:${(i%4)*60}ms"></i>`).join("")}
+ <div class="wlc-lg"><span class="wr"></span><span class="wr r2"></span><img src="img/logo.jpg" alt=""></div>
+ <span class="wlc-k">${adm?F("مدیر سایت","Site admin"):kind==="new"?F("حساب جدید","New account"):F("ورود موفق","Signed in")} ✓</span>
+ <h3>${esc(title)}</h3><p>${sub}</p>
+ <div class="wlc-a">${chips.map(c=>c[2]?`<a class="wbtn g" href="${c[2]}">${c[1]}</a>`:`<button class="wbtn" data-w="${c[0]}">${c[1]}</button>`).join("")}</div>
+ <i class="wlc-t"></i><button class="wlc-x" aria-label="close">✕</button></div>`;
+ document.body.appendChild(d);
+ const bye=()=>{if(d.classList.contains("out"))return;d.classList.add("out");setTimeout(()=>d.remove(),500)};
+ d.querySelector(".wlc-x").onclick=bye;d.querySelector(".wlc-bg").onclick=bye;
+ d.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{bye();const w=b.dataset.w;
+  if(w==="edit"){const e=document.getElementById("edT");if(e&&!e.classList.contains("on"))e.click()}
+  else if(w==="foru"){CAT="foru";location.hash="greece";lists()}
+  else if(w==="fav"){AT="fav";openAcct()}});
+ let tm=setTimeout(bye,MO()?3500:5200);const cc=d.querySelector(".wlc-c");cc.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse")return;clearTimeout(tm);d.classList.add("hold")});cc.addEventListener("pointerleave",e=>{if(e.pointerType!=="mouse")return;clearTimeout(tm);tm=setTimeout(bye,2500)});
+ if(!MO())burst()}
 /* ===== multi-page router (hash) ===== */
 const PG={home:["top","hub","process","guide","reviews"],greece:["greece"],compare:["compare"],tools:["tools"],assistant:["assistant"],about:["about","trust","wall","reviews"]};
 const PGN={greece:["پروژه‌ها","Projects"],compare:["مقایسه","Compare"],tools:["ماشین‌حساب","Calculators"],assistant:["دستیار هوشمند","AI assistant"],about:["درباره ما","About us"]};
@@ -1570,6 +1635,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797116000"></script>
+<script src="js/edit.js?v=1797117000"></script>
 </body>
 </html>
