@@ -263,6 +263,32 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swap{0%{opacity:0;transform:translateX(30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
+/* ===== multi-page ===== */
+.pgoff{display:none!important}
+body:not([data-page=home]) main>section:first-of-type,body:not([data-page=home]) .pgfirst{padding-top:40px}
+.pgin{animation:pgIn .7s cubic-bezier(.16,1,.3,1) backwards}
+.pgin+.pgin{animation-delay:.08s}
+@keyframes pgIn{from{opacity:0;transform:translateY(26px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.pgbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:120;background:linear-gradient(90deg,#1e5bd8,#c9a24a,#e04848);transform-origin:left;animation:pgBar .7s cubic-bezier(.16,1,.3,1) forwards;pointer-events:none}
+[dir=rtl] .pgbar{transform-origin:right}
+@keyframes pgBar{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.pghead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 0 14px}
+.pghead a{color:var(--gr);font-weight:700;text-decoration:none}
+#hub{padding:56px 0 30px}
+.hubg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+@media(max-width:900px){.hubg{grid-template-columns:1fr 1fr}}
+.hubc{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .35s cubic-bezier(.22,1.4,.36,1),box-shadow .35s,border-color .35s;animation:popIn .55s var(--ease) backwards;animation-delay:calc(var(--i)*70ms)}
+.hubc::before{content:"";position:absolute;inset:auto -30% -60% auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--hc,#c9a24a) 0,transparent 70%);opacity:.18;transition:transform .5s,opacity .5s}
+.hubc:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(6,22,47,.18);border-color:var(--hc,#c9a24a)}
+.hubc:hover::before{transform:scale(1.5);opacity:.3}
+.hubc .hi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--hc,#c9a24a) 16%,transparent);color:var(--hc,#c9a24a)}
+.hubc b{font-size:17px}.hubc small{color:var(--mut);font-size:13.5px;line-height:1.7}
+.hubc .go{margin-top:auto;font-size:13px;font-weight:800;color:var(--hc,#c9a24a)}
+.hubf{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:44px 0 0;flex-wrap:wrap}
+.hubf h2{margin:0}
+#hub .grid{margin-top:18px}
+@media(max-width:600px){.hubc{padding:16px 14px}.hubc small{display:none}}
+
 /* language switch transition */
 .lgw{position:fixed;inset:0;z-index:200;pointer-events:all;overflow:hidden}
 .lgw i{position:absolute;inset:-10% -30%;transform:translateX(130%) skewX(-14deg)}
@@ -639,7 +665,7 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 <header><div class="w">
  <a class="logo" href="#top"><img class="lgi" src="img/icon64.png" alt="ETC" width="34" height="34"><span class="lw"><b class="le">Euro</b><i>Turk</i><u>Capital</u></span></a>
  <nav class="m" aria-label="menu">
-  <a href="#greece" data-t="nGr">پروژه‌ها</a><a href="#compare" data-t="nCmp">مقایسه</a><a href="#tools" data-t="nTl">ماشین‌حساب</a><a href="#assistant" data-t="nAi">دستیار هوشمند</a><a href="#about" data-t="nAb">درباره ما</a><a href="#contact" data-t="nCt">تماس</a>
+  <a href="#top" data-t="nHm">خانه</a><a href="#greece" data-t="nGr">پروژه‌ها</a><a href="#compare" data-t="nCmp">مقایسه</a><a href="#tools" data-t="nTl">ماشین‌حساب</a><a href="#assistant" data-t="nAi">دستیار هوشمند</a><a href="#about" data-t="nAb">درباره ما</a><a href="#contact" data-t="nCt">تماس</a>
  </nav>
  <span class="soc"><a href="https://www.instagram.com/euroturkcapital/" target="_blank" rel="noopener" aria-label="Instagram" class="sig"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a><a href="https://wa.me/905555256752" target="_blank" rel="noopener" aria-label="WhatsApp" class="swa"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg></a></span>
  <button class="acct" id="acctBtn" aria-label="account"><span id="acctIc">👤</span><span id="acctLbl"></span></button>
@@ -667,6 +693,8 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
   </div>
  </div>
 </section>
+
+<section id="hub"><div class="w"></div></section>
 
 <section class="ctry gr" id="greece"><div class="w">
  <div class="chead"><div><span class="flag" data-t="grF">یونان · گلدن ویزای اروپا</span><h2 data-t="grH">اقامت ۵ ساله اروپا با خرید ملک در یونان</h2>
@@ -739,9 +767,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
  <div class="mycase box" id="mycase"></div>
 </div></section>
 
+<section id="about"><div class="w"></div></section>
+<section id="trust"><div class="w"></div></section>
 <section id="wall"><div class="w"></div></section>
 <section id="guide"><div class="w"></div></section>
-<section id="trust"><div class="w"></div></section>
 
 <section id="assistant"><div class="w">
  <span class="flag" style="color:var(--tr)" data-t="aF">دستیار هوشمند</span>
@@ -754,7 +783,6 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
  </div>
 </div></section>
 
-<section id="about"><div class="w"></div></section>
 <section id="reviews"><div class="w"></div></section>
 <footer id="contact"><div class="w">
  <div><h2 data-t="fH2">با مشاور صحبت کنید</h2><p data-t="fP">مشاوره فارسی برای خرید ملک در آتن و گلدن ویزای یونان.</p>
@@ -767,10 +795,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797115000"></script>
-<script src="js/cfg.js?v=1797115000"></script>
-<script src="js/db.js?v=1797115000"></script>
-<script src="js/sec.js?v=1797115000"></script>
+<script src="data/projects.js?v=1797116000"></script>
+<script src="js/cfg.js?v=1797116000"></script>
+<script src="js/db.js?v=1797116000"></script>
+<script src="js/sec.js?v=1797116000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1138,6 +1166,7 @@ function apply(){
   document.getElementById("wa").href=waLink(L==="fa"?"سلام، از سایت EuroTurk Capital پیام می‌دهم.":"Hi, I'm writing from the EuroTurk Capital website.");
  fbar();lists();compare();chipset("fGoal",["eu","inv"],"goal");chipset("fPar",["n","y"],"par");chipset("fSp",["y","n"],"sp");finder();fbar();csearch();clock();sugg();admBtn();slide(si);reveal();ext();acctBtn();if(!document.getElementById("drw").hidden)acct();
  if(!msgs.children.length||msgs.children.length===1){msgs.innerHTML="";add("a",s("hello"))}
+if(typeof hub==="function")hub();
 }
 
 /* ===== round 3: family finder, calculators, wall, case tracker, guide, trust, build progress, favorites, rates ===== */
@@ -1318,7 +1347,7 @@ document.addEventListener("pointerdown",e=>{if(RM)return;const b=e.target.closes
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fav],[data-save]");if(!b)return;setTimeout(()=>{const id=b.dataset.fav||b.dataset.save,k=b.dataset.fav?"fav":"save";document.querySelectorAll(`[data-${k}="${id}"]`).forEach(x=>replay(x,"pop"))},0)});
 new MutationObserver(()=>replay(document.getElementById("drwC"),"swap")).observe(document.getElementById("drwC"),{childList:true});
 (()=>{const ids=["top","greece","compare","tools","assistant","about","contact"],links=[...document.querySelectorAll("nav.m a,.mnav a")];
- const io2=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in-view");const id=en.target.id;if(ids.includes(id))links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+id))}})},{rootMargin:"-40% 0px -55% 0px"});
+ const io2=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in-view");const id=en.target.id;}})},{rootMargin:"-40% 0px -55% 0px"});
  document.querySelectorAll("section[id],footer#contact").forEach(s=>io2.observe(s));})();
 
 /* ===== accounts (stored on the visitor's device) ===== */
@@ -1481,8 +1510,47 @@ if(window.ETCDB){ETCDB.approvedComments().then(r=>{REV=r||[];reviews()});
  if(ETCDB.cloud){ETCDB.kvRefresh().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("etc_kvr")){sessionStorage.setItem("etc_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});
   if(ETCDB.hasUserSess())ETCDB.userTouch(window.ETCDEV||"")}}
 
+/* ===== multi-page router (hash) ===== */
+const PG={home:["top","hub","process","guide","reviews"],greece:["greece"],compare:["compare"],tools:["tools"],assistant:["assistant"],about:["about","trust","wall","reviews"]};
+const PGN={greece:["پروژه‌ها","Projects"],compare:["مقایسه","Compare"],tools:["ماشین‌حساب","Calculators"],assistant:["دستیار هوشمند","AI assistant"],about:["درباره ما","About us"]};
+const SECS=[...document.querySelectorAll("body>section[id]")];
+let CURPG=null;
+function pageOf(id){if(!id||id==="top")return"home";if(PG[id])return id;for(const k in PG)if(PG[k].includes(id))return k;return null}
+function pgNav(){document.querySelectorAll("nav.m a,.mnav a").forEach(a=>{const h=a.getAttribute("href").slice(1);a.classList.toggle("cur",pageOf(h)===CURPG&&h!=="contact")})}
+function pgCrumb(){document.querySelectorAll(".pghead").forEach(e=>e.remove());if(CURPG==="home")return;const s=document.getElementById(PG[CURPG][0]);if(!s)return;const w=s.querySelector(".w");if(!w)return;const d=document.createElement("div");d.className="pghead";d.innerHTML=`<a href="#top">${F("خانه","Home")}</a><span>${L==="fa"?"‹":"›"}</span><span>${F(...PGN[CURPG])}</span>`;w.prepend(d)}
+function route(first){const id=decodeURIComponent(location.hash.slice(1));
+ if(id==="contact"){document.getElementById("contact").scrollIntoView({behavior:"smooth"});return}
+ if(!id&&!first)return;
+ const pg=pageOf(id);if(!pg)return;
+ const changed=pg!==CURPG;
+ if(changed){CURPG=pg;document.body.dataset.page=pg;
+  SECS.forEach(s=>{const on=PG[pg].includes(s.id);s.classList.toggle("pgoff",!on);s.classList.remove("pgin");if(on&&!first&&!MO()){void s.offsetWidth;s.classList.add("pgin")}});
+  if(!first&&!MO()){const b=document.createElement("i");b.className="pgbar";document.body.appendChild(b);setTimeout(()=>b.remove(),800)}
+  pgNav();pgCrumb();
+  document.documentElement.style.scrollBehavior="auto";
+  const tgt=id&&id!=="top"&&PG[pg][0]!==id?document.getElementById(id):null;
+  if(tgt)setTimeout(()=>tgt.scrollIntoView(),30);else window.scrollTo(0,0);
+  setTimeout(()=>{document.documentElement.style.scrollBehavior="";SECS.forEach(s=>s.classList.remove("pgin"))},900);
+  if(window.reveal)try{reveal()}catch(e){}
+ }else{const tgt=id&&id!=="top"?document.getElementById(id):null;if(tgt&&PG[pg][0]!==id)tgt.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"})}
+}
+const HI={greece:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/>',compare:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 12 4 4-4 4"/><path d="M21 16H8"/>',tools:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',assistant:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',about:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',guide:'<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h6M8 12h6"/>'};
+function hub(){const el=document.querySelector("#hub .w");if(!el)return;const ic=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HI[k]}</svg>`;
+ const C=[["greece","#1e5bd8",F(`${nf(P.length)} پروژه با عکس، قیمت، واحدهای موجود و فیلتر منطقه و بودجه.`,`${P.length} projects with photos, prices, available units and filters.`),F("دیدن پروژه‌ها","Browse projects")],
+  ["compare","#1faa59",F("تا ۴ پروژه را کنار هم بگذارید و مسیر مناسب خودتان را پیدا کنید.","Put up to 4 projects side by side and find your route."),F("شروع مقایسه","Start comparing")],
+  ["tools","#c9a24a",F("هزینهٔ واقعی خرید و سود اجاره را به یورو، دلار و تومان حساب کنید.","Work out real costs and rental return in €, $ and Toman."),F("محاسبه کنید","Calculate")],
+  ["assistant","#8a5cf6",F("هر سؤالی دربارهٔ گلدن ویزا و پروژه‌ها دارید، فارسی یا انگلیسی بپرسید.","Ask anything about the Golden Visa and projects, in Persian or English."),F("گفتگو با دستیار","Chat now")],
+  ["about","#e04848",F("ما چه کسانی هستیم، چطور کار می‌کنیم و نظر مشتری‌ها.","Who we are, how we work and client reviews."),F("آشنایی با ما","Meet us")],
+  ["guide","#0ea5b7",F("راهنمای کامل گلدن ویزای یونان ۲۰۲۷ را رایگان دریافت کنید.","Get the full 2027 Greek Golden Visa guide for free."),F("دریافت راهنما","Get the guide")]];
+ const N={greece:PGN.greece,compare:PGN.compare,tools:PGN.tools,assistant:PGN.assistant,about:PGN.about,guide:["راهنمای رایگان","Free guide"]};
+ const fe=sorted(P.filter(p=>p.nAv&&p.img)).slice(0,4);
+ el.innerHTML=`<span class="flag" style="color:var(--gr)">${F("از کجا شروع کنیم؟","Where to start?")}</span><h2>${F("هر بخش، صفحهٔ خودش","Every section has its own page")}</h2>
+ <div class="hubg">${C.map(([k,c,d,g],i)=>`<a class="hubc" href="#${k}" style="--hc:${c};--i:${i}"><span class="hi">${ic(k)}</span><b>${F(...N[k])}</b><small>${d}</small><span class="go">${g} ${L==="fa"?"←":"→"}</span></a>`).join("")}</div>
+ ${fe.length?`<div class="hubf"><div><span class="flag" style="color:var(--gr)">${F("پروژه‌های ویژه","Featured projects")}</span><h2>${F("چند پروژهٔ دارای واحد موجود","Projects with units available")}</h2></div><a class="btn b2" href="#greece" style="background:var(--navy);color:#fff">${F(`دیدن همهٔ ${nf(P.length)} پروژه`,`See all ${P.length} projects`)}</a></div><div class="grid">${fe.map(card).join("")}</div>`:""}`;
+ if(CURPG)pgCrumb()}
+addEventListener("hashchange",()=>route());
 window.ETCX={apply:()=>apply(),SITE,KV,t,lang:()=>L,toast:m=>toast(m),slideIdx:()=>si};
-apply();
+apply();route(true);
 }
 </script>
 <script>
@@ -1502,6 +1570,6 @@ apply();
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797115000"></script>
+<script src="js/edit.js?v=1797116000"></script>
 </body>
 </html>
