@@ -33,7 +33,9 @@ const push=(k,row,cap)=>{const a=LS.get(k,[]);a.push(row);LS.set(k,a.slice(-cap)
 let nid=Date.now();
 async function logVisit(p){if(cloud){try{await rpc("log_visit",p)}catch(e){}}else push("etc_log",{id:++nid,t:new Date().toISOString(),...p,ip:""},2000)}
 async function addLead(p){if(cloud){try{await rpc("add_lead",p)}catch(e){}}else push("etc_leads",{id:++nid,t:new Date().toISOString(),...p,st:"new",ip:""},1000)}
-async function addComment(p){if(cloud){await rpc("add_comment",p)}else push("etc_comments",{id:++nid,t:new Date().toISOString(),...p,approved:false,ip:""},500)}
+async function addComment(p){if(cloud){await rpc("add_comment",p,sess("usr")?"usr":undefined)}else push("etc_comments",{id:++nid,t:new Date().toISOString(),...p,approved:false,ip:""},500)}
+async function myComments(){if(!cloud||!sess("usr"))return null;try{return await rpc("my_comments",{},"usr")}catch(e){return null}}
+async function deleteMyComment(id){if(!cloud||!sess("usr"))return false;try{return !!(await rpc("delete_my_comment",{id},"usr"))}catch(e){return false}}
 async function approvedComments(){if(cloud){try{return await req("/rest/v1/comments?select=id,t,name,text,project&approved=eq.true&order=t.desc&limit=30")}catch(e){return[]}}return LS.get("etc_comments",[]).filter(c=>c.approved).reverse()}
 
 /* ---------- admin ---------- */
@@ -89,6 +91,6 @@ async function admins(){return req("/rest/v1/rpc/list_admins",{method:"POST",kin
 async function addAdmin(email){return req("/rest/v1/rpc/add_admin",{method:"POST",kind:"adm",body:{p_email:email.trim().toLowerCase()}})}
 async function removeAdmin(uid){return req("/rest/v1/rpc/remove_admin",{method:"POST",kind:"adm",body:{p_uid:uid}})}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
-window.ETCDB={adminEmail:()=>SS.get("etc_admmail",""),cloud,adminPassword,admins,addAdmin,removeAdmin,inClaude,kvCache,kvRefresh,kvSet,logVisit,addLead,addComment,approvedComments,adminLogin,adminLogout,list,update,remove,clear,upload,delMedia,
+window.ETCDB={adminEmail:()=>SS.get("etc_admmail",""),cloud,adminPassword,admins,addAdmin,removeAdmin,inClaude,kvCache,kvRefresh,kvSet,logVisit,addLead,addComment,approvedComments,myComments,deleteMyComment,adminLogin,adminLogout,list,update,remove,clear,upload,delMedia,
  userSignup,userLogin,userSave,userTouch,userDelete,userLogout,hasUserSess:()=>!!sess("usr")};
 })();
