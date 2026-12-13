@@ -180,7 +180,7 @@ V.leads=m=>{const f=Q.l||"",tab=Q.lt||"req";
  m.querySelectorAll("[data-wr]").forEach(x=>x.onclick=async()=>{const id=x.dataset.wr,l=DATA.leads.find(l=>String(l.id)===String(id));if(!l)return;const o=LJ(l.text)||{};const ta=m.querySelector(`[data-ln="${id}"]`),rep=(ta&&ta.value.trim())||"";
   if(!rep){toast("اول متن پاسخ را بنویسید");ta&&ta.focus();return}
   let ph=String(o.ph||"").replace(/[^\d]/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="98"+ph.slice(1);
-  const msg=`سلام ${o.n||""}،\nپاسخ تیکت شما${o.tid?" (#"+o.tid+")":""} از EuroTurk Capital:\n\n${rep}`;window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(msg),"_blank","noopener");
+  const nm=String(o.n||"").trim(),msg=`سلام و وقت بخیر\n${nm?nm+" گرامی،":"همراه گرامی،"}\n\nاز اینکه با EuroTurk Capital در ارتباط هستید صمیمانه سپاسگزاریم.\nدر پاسخ به تیکت شما${o.sub?" دربارهٔ «"+o.sub+"»":""}${o.tid?" با شمارهٔ پیگیری #"+o.tid:""}:\n\n${rep}\n\nاگر پرسش دیگری داشتید، با کمال میل در خدمتتان هستیم.\n\nبا احترام،\nتیم مشاوران EuroTurk Capital`;window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(msg),"_blank","noopener");
   try{await DB.update("leads",isNaN(+id)?id:+id,{note:rep,st:"done"});l.note=rep;l.st="done";V.leads(m);bindReload(m)}catch(e){}});
  m.querySelectorAll("[data-lx]").forEach(x=>x.onclick=()=>ask("این مورد حذف شود؟",async()=>{const id=+x.dataset.lx||x.dataset.lx;await DB.remove("leads",id);DATA.leads=DATA.leads.filter(l=>String(l.id)!==String(id));render()}))};
 V.comments=m=>{const rows=DATA.comments;
