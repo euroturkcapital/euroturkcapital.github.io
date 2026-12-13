@@ -46,8 +46,8 @@ async function adminLogin(user,pw){
   const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
   setSess("adm",j);let a;try{a=await req("/rest/v1/admins?select=uid",{kind:"adm"})}catch(e){setSess("adm",null);return {err:"db",msg:e.message}}
   if(!a||!a.length){setSess("adm",null);return {err:"notadmin"}}
-  const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});SS.set("etc_admmail",mail(user));return {ok:true}}catch(e){return {err:"net",msg:String(e&&e.message||e)}}}
-function adminLogout(){setSess("adm",null);SS.del("etc_admmail");window.ETCSEC&&ETCSEC.adminOut()}
+  const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});SS.set("etc_admmail",mail(user));await myPerms();return {ok:true}}catch(e){return {err:"net",msg:String(e&&e.message||e)}}}
+function adminLogout(){setSess("adm",null);SS.del("etc_admmail");SS.del("etc_admperm");window.ETCSEC&&ETCSEC.adminOut()}
 async function list(table,{limit=1000,order="t.desc",since}={}){
  if(!cloud){if(table==="profiles"){const a=LS.get("etc_accts",{});return Object.entries(a).map(([u,v])=>({id:u,username:u,name:v.user&&v.user.name||"",phone:v.user&&v.user.phone||"",data:{fav:v.fav||[],cmp:v.cmp||[],user:v.user||null},created_at:v.created||"",last_seen:v.at?new Date(v.at).toISOString():"",last_ip:"",dev:""}))}
   let a=LS.get(LOC[table],[]).slice().reverse();if(since)a=a.filter(r=>r.t>=since);return a.slice(0,limit)}
@@ -75,7 +75,7 @@ async function userSignup(un,pw,name){const r=await fetch(C.url+"/auth/v1/signup
 async function userLogin(un,pw){const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw})});
  const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
  try{const ad=await fetch(C.url+"/rest/v1/admins?select=uid",{headers:{apikey:C.key,Authorization:"Bearer "+j.access_token}}).then(x=>x.ok?x.json():[]);
-  if(ad&&ad.length){setSess("adm",j);const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});SS.set("etc_admmail",mail(un));return {ok:true,admin:true}}}catch(e){}
+  if(ad&&ad.length){setSess("adm",j);const now=Date.now();SS.set("etc_adm",{tok:"sb",start:now,last:now});SS.set("etc_admmail",mail(un));await myPerms();return {ok:true,admin:true}}}catch(e){}
  setSess("usr",j);
  let p=null;try{p=(await req("/rest/v1/profiles?select=*&id=eq."+j.user.id,{kind:"usr"}))[0]||null}catch(e){}
  if(!p){try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:(j.user.user_metadata||{}).name||un}})}catch(e){}}
@@ -88,9 +88,17 @@ async function userDelete(){const s=sess("usr");if(!cloud||!s)return;try{await r
 function userLogout(){setSess("usr",null)}
 
 async function admins(){return req("/rest/v1/rpc/list_admins",{method:"POST",kind:"adm",body:{}})}
-async function addAdmin(email){return req("/rest/v1/rpc/add_admin",{method:"POST",kind:"adm",body:{p_email:email.trim().toLowerCase()}})}
+async function addAdmin(email,perms){return req("/rest/v1/rpc/add_admin",{method:"POST",kind:"adm",body:{p_email:email.trim().toLowerCase(),...(perms?{p_perms:perms}:{})}})}
+async function setAdminPerms(uid,perms){return req("/rest/v1/rpc/set_admin_perms",{method:"POST",kind:"adm",body:{p_uid:uid,p_perms:perms}})}
+/* permissions of the signed-in admin: {owner,perms}. Before the permissions SQL is run, the column is missing => full access (old behaviour). */
+async function myPerms(){if(!cloud||!sess("adm"))return null;let o;
+ try{const a=await req("/rest/v1/admins?select=owner,perms",{kind:"adm"});o=a&&a[0]?{owner:!!a[0].owner,perms:a[0].perms||[]}:{owner:false,perms:[]}}
+ catch(e){if(e.status===400||/column/i.test(e.message||""))o={owner:true,perms:[],legacy:true};else return SS.get("etc_admperm",null)}
+ SS.set("etc_admperm",o);return o}
+function can(p){if(!cloud)return true;const o=SS.get("etc_admperm",null);if(!o)return true;return !!(o.owner||(o.perms||[]).includes(p))}
+function isOwner(){if(!cloud)return true;const o=SS.get("etc_admperm",null);return !o||!!o.owner}
 async function removeAdmin(uid){return req("/rest/v1/rpc/remove_admin",{method:"POST",kind:"adm",body:{p_uid:uid}})}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
-window.ETCDB={adminEmail:()=>SS.get("etc_admmail",""),cloud,adminPassword,admins,addAdmin,removeAdmin,inClaude,kvCache,kvRefresh,kvSet,logVisit,addLead,addComment,approvedComments,myComments,deleteMyComment,adminLogin,adminLogout,list,update,remove,clear,upload,delMedia,
+window.ETCDB={myPerms,can,isOwner,setAdminPerms,adminEmail:()=>SS.get("etc_admmail",""),cloud,adminPassword,admins,addAdmin,removeAdmin,inClaude,kvCache,kvRefresh,kvSet,logVisit,addLead,addComment,approvedComments,myComments,deleteMyComment,adminLogin,adminLogout,list,update,remove,clear,upload,delMedia,
  userSignup,userLogin,userSave,userTouch,userDelete,userLogout,hasUserSess:()=>!!sess("usr")};
 })();

@@ -32,7 +32,7 @@ function modal(h){const d=document.createElement("div");d.className="edx";d.inne
 async function loadTxt(){if(TXT)return;try{TXT=await (await fetch("data/texts.json")).json()}catch(e){TXT=[]}}
 function buildMap(){const L=X.lang(),o=(site().t)||{};MAP=new Map();
  for(const x of TXT){const ov=((o[x.kind]||{})[x.k]||{})[L];const v=(ov||(L==="fa"?x.fa:x.en)||"").replace(/\s+/g," ").trim();if(v.length>1&&!MAP.has(v))MAP.set(v,x)}}
-function mark(){if(!ON||!MAP)return;
+function mark(){if(!ON||!MAP||!CAN("texts"))return;
  document.querySelectorAll("[data-t]").forEach(e=>{e.classList.add("ed-t");e.dataset.ek="t:"+e.dataset.t});
  const skip=e=>e.closest(".edx,.edt,.edm-bar,#drw,.msgs,script,style,svg");
  document.querySelectorAll("body h1,body h2,body h3,body h4,body p,body span,body b,body small,body a,body button,body li,body label,body strong,body em,body div,body figcaption,body blockquote").forEach(e=>{
@@ -73,16 +73,17 @@ function heroEdit(){const i=X.slideIdx?X.slideIdx():0;const sl=document.querySel
 /* ---- mode ---- */
 function reloadKeep(){try{sessionStorage.setItem("etc_edit","1");sessionStorage.setItem("etc_kvr","1")}catch(e){}location.reload()}
 function decorate(){if(!ON)return;mark();
- document.querySelectorAll(".card").forEach(c=>{if(c.querySelector(".edp"))return;const o=c.querySelector("[data-open]");if(!o)return;const b=document.createElement("button");b.className="edp";b.type="button";b.dataset.pe=o.dataset.open;b.innerHTML=PEN+"ویرایش";o.appendChild(b)});
- const pmb=document.querySelector("#pm:not([hidden]) .pmb");if(pmb&&!pmb.querySelector(".edp")){const code=(pmb.querySelector(".code")||{}).textContent;if(code){const b=document.createElement("button");b.className="edp";b.style.position="static";b.dataset.pe=code.trim();b.innerHTML=PEN+"ویرایش این پروژه";pmb.prepend(b)}}
- const hero=document.getElementById("slides");if(hero&&!document.querySelector(".edh")){const b=document.createElement("button");b.className="edp edh";b.type="button";b.dataset.he="1";b.innerHTML=PEN+"عکس این اسلاید";hero.parentElement.appendChild(b)}}
+ if(CAN("proj"))document.querySelectorAll(".card").forEach(c=>{if(c.querySelector(".edp"))return;const o=c.querySelector("[data-open]");if(!o)return;const b=document.createElement("button");b.className="edp";b.type="button";b.dataset.pe=o.dataset.open;b.innerHTML=PEN+"ویرایش";o.appendChild(b)});
+ const pmb=CAN("proj")&&document.querySelector("#pm:not([hidden]) .pmb");if(pmb&&!pmb.querySelector(".edp")){const code=(pmb.querySelector(".code")||{}).textContent;if(code){const b=document.createElement("button");b.className="edp";b.style.position="static";b.dataset.pe=code.trim();b.innerHTML=PEN+"ویرایش این پروژه";pmb.prepend(b)}}
+ const hero=CAN("media")&&document.getElementById("slides");if(hero&&!document.querySelector(".edh")){const b=document.createElement("button");b.className="edp edh";b.type="button";b.dataset.he="1";b.innerHTML=PEN+"عکس این اسلاید";hero.parentElement.appendChild(b)}}
 let mo=null,tmr=null;
 async function setMode(on){ON=on;document.body.classList.toggle("edm",on);try{on?sessionStorage.setItem("etc_edit","1"):sessionStorage.removeItem("etc_edit")}catch(e){}
  const bar=document.querySelector(".edm-bar");if(on&&!bar){const b=document.createElement("div");b.className="edm-bar";b.textContent="حالت ویرایش روشن است: روی هر نوشتهٔ قاب‌دار یا دکمهٔ ✎ بزنید";document.body.appendChild(b)}else if(!on&&bar)bar.remove();
  btn();if(on){await loadTxt();buildMap();decorate();mo=new MutationObserver(()=>{clearTimeout(tmr);tmr=setTimeout(decorate,150)});mo.observe(document.body,{childList:true,subtree:true})}
  else{mo&&mo.disconnect();document.querySelectorAll(".edp").forEach(b=>b.remove());document.querySelectorAll(".ed-t").forEach(e=>{e.classList.remove("ed-t");delete e.dataset.ek})}}
 function refresh(){X.apply();buildMap();setTimeout(decorate,50)}
-function btn(){let b=document.getElementById("edT");if(!ETCSEC.adminOn()){b&&b.remove();if(ON)setMode(false);return}
+const CAN=p=>!DB.can||DB.can(p);
+function btn(){let b=document.getElementById("edT");if(!ETCSEC.adminOn()||!CAN("site_edit")){b&&b.remove();if(ON)setMode(false);return}
  if(!b){b=document.createElement("button");b.id="edT";b.className="edt";b.type="button";b.onclick=()=>setMode(!ON);document.body.appendChild(b)}
  b.classList.toggle("on",ON);b.innerHTML=PEN+(ON?"پایان ویرایش":"ویرایش سایت")}
 document.addEventListener("click",e=>{if(!ON)return;
@@ -92,5 +93,6 @@ document.addEventListener("click",e=>{if(!ON)return;
  const t=e.target.closest(".ed-t");if(t&&t.dataset.ek){e.preventDefault();e.stopPropagation();const i=t.dataset.ek.indexOf(":");editText(t.dataset.ek.slice(0,i),t.dataset.ek.slice(i+1))}},true);
 setInterval(btn,5000);btn();
 document.addEventListener("click",()=>setTimeout(btn,300));
-try{if(sessionStorage.getItem("etc_edit")==="1"&&ETCSEC.adminOn())setTimeout(()=>setMode(true),600)}catch(e){}
+try{if(sessionStorage.getItem("etc_edit")==="1"&&ETCSEC.adminOn()&&CAN("site_edit"))setTimeout(()=>setMode(true),600)}catch(e){}
+try{if(ETCSEC.adminOn()&&DB.myPerms)DB.myPerms().then(()=>btn())}catch(e){}
 })();

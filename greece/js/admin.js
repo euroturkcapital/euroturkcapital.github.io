@@ -45,11 +45,29 @@ function logout(){DB.adminLogout();loginView("از پنل خارج شدید.")}
 
 /* ---------- shell ---------- */
 const NAV=[["dash",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',"داشبورد"],["visits",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',"بازدیدها"],["users",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',"کاربران"],["projects",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>',"پروژه‌ها"],["leads",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg>',"درخواست‌ها"],["comments",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',"نظرات"],["content",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',"متن‌ها"],["media",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',"عکس‌ها"],["security",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',"امنیت"]];
-function shell(){const nNew=DATA.leads.filter(l=>l.st==="new"&&l.src!=="aiq").length,nC=DATA.comments.filter(c=>!c.approved).length,cur=NAV.find(n=>n[0]===VIEW)||NAV[0];
+/* ---------- per-admin permissions ---------- */
+const PERMS=[["پنل مدیریت",[["stats","دیدن داشبورد، آمار و بازدیدها (با IP)"],["stats_del","پاک کردن همهٔ بازدیدها"],["users","دیدن کاربران و اطلاعاتشان"],["users_del","حذف کاربران"],
+ ["leads","دیدن درخواست‌ها، تیکت‌ها و سؤال‌های AI"],["leads_edit","تغییر وضعیت، یادداشت و پاسخ به تیکت‌ها"],["leads_del","حذف درخواست‌ها و تیکت‌ها"],
+ ["rev","دیدن نظرهای در انتظار تأیید"],["rev_ok","تأیید یا لغو انتشار نظرها"],["rev_del","حذف نظرها"],
+ ["proj","افزودن و ویرایش پروژه‌ها و عکس‌هایشان"],["proj_del","حذف یا بازگرداندن پروژه‌ها"],["texts","ویرایش نوشته‌های سایت"],["settings","تنظیمات: شمارهٔ واتساپ و نوار اعلان"],["media","عوض کردن عکس‌های صفحهٔ اول"]]],
+ ["داخل خود سایت",[["site_edit","دکمهٔ «ویرایش سایت» (ویرایش مستقیم روی صفحه، طبق دسترسی‌های بالا)"]]]];
+const ALLP=PERMS.flatMap(g=>g[1].map(x=>x[0])),PL=Object.fromEntries(PERMS.flatMap(g=>g[1]));
+const PRESET={view:["stats","users","leads","rev"],support:["stats","leads","leads_edit","rev","rev_ok"],content:["proj","texts","media","site_edit"]};
+const can=p=>DB.can?DB.can(p):true,owner=()=>DB.isOwner?DB.isOwner():true;
+const NEED={dash:["stats"],visits:["stats"],users:["users"],projects:["proj","proj_del"],leads:["leads"],comments:["rev"],content:["texts","settings"],media:["media"],security:[]};
+const okV=k=>!NEED[k]||!NEED[k].length||NEED[k].some(can);
+const NAVX=()=>NAV.filter(n=>okV(n[0]));
+const GATE=[["stats_del","#vclr"],["users_del","[data-ux]"],["leads_edit","[data-ls],[data-ln],[data-wr]"],["leads_del","[data-lx]"],["rev_ok","[data-ca]"],["rev_del","[data-cx]"],
+ ["proj","#padd,[data-pe]"],["proj_del","[data-px],[data-pr]"],["settings","#sSave"],["texts","#tSave"],["media","[data-hi],[data-hr]"]];
+function gate(m){GATE.forEach(([p,sel])=>{if(can(p))return;m.querySelectorAll(sel).forEach(e=>{
+  if(e.id==="sSave"||e.id==="tSave"){const b=e.closest(".box");b&&b.remove();return}
+  if(/^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName)&&e.type!=="file"){e.disabled=true;e.title="دسترسی ندارید";return}
+  (e.closest("label.btn")||e).remove()})})}
+function shell(){const nNew=DATA.leads.filter(l=>l.st==="new"&&l.src!=="aiq").length,nC=DATA.comments.filter(c=>!c.approved).length,cur=NAVX().find(n=>n[0]===VIEW)||NAVX()[0];
  root.innerHTML=`<div class="mtop"><button class="hbg" id="hbg" aria-label="منو" aria-expanded="false"><span></span><span></span><span></span></button><b>${cur[1]}${cur[2]}</b><a class="btn s" href="${HOME}">سایت</a></div>
  <div class="scrim" id="scrim"></div>
  <div class="app"><aside class="side" id="side"><div class="brand"><img src="img/logo.jpg" alt=""><div><b>EuroTurk<span>Capital</span></b><small>پنل مدیریت</small></div></div>
- <nav class="nav">${NAV.map(([k,i,l])=>`<button data-v="${k}" class="${VIEW===k?"on":""}"><span class="ni">${i}</span>${l}${k==="leads"&&nNew?`<span class="n">${nf(nNew)}</span>`:""}${k==="comments"&&nC?`<span class="n">${nf(nC)}</span>`:""}</button>`).join("")}</nav>
+ <nav class="nav">${NAVX().map(([k,i,l])=>`<button data-v="${k}" class="${VIEW===k?"on":""}"><span class="ni">${i}</span>${l}${k==="leads"&&nNew?`<span class="n">${nf(nNew)}</span>`:""}${k==="comments"&&nC?`<span class="n">${nf(nC)}</span>`:""}</button>`).join("")}</nav>
  <div class="foot"><a class="btn" href="${HOME}">↩ بازگشت به سایت</a><button class="btn r" id="lo">خروج از پنل</button></div></aside>
  <main id="main"></main></div>`;
  const side=document.getElementById("side"),sc=document.getElementById("scrim"),hb=document.getElementById("hbg");
@@ -59,11 +77,11 @@ function shell(){const nNew=DATA.leads.filter(l=>l.st==="new"&&l.src!=="aiq").le
  document.getElementById("lo").onclick=logout}
 function head(t,extra=""){return `<div class="top"><h2>${t}</h2><div class="tools">${extra}<button class="btn s" data-reload>${svgI("ref",16)}بروزرسانی</button></div></div>
  <div class="mode ${DB.cloud?"c":"l"}">${DB.cloud?"✓ متصل به دیتابیس آنلاین؛ داده‌ها مربوط به همهٔ بازدیدکننده‌ها و همهٔ دستگاه‌هاست.":"حالت پیش‌نمایش (لینک Claude): داده‌ها فقط مربوط به همین دستگاه است و IP ثبت نمی‌شود. نسخهٔ کامل روی euroturkcapital.github.io/greece است."}</div>`}
-async function load(){const tasks=["visits","leads","comments","profiles"].map(async k=>{try{DATA[k]=await DB.list(k,{limit:k==="visits"?5000:2000,order:k==="profiles"?"created_at.desc":"t.desc"})||[]}catch(e){DATA[k]=[];console.warn(k,e)}});
+async function load(){const TP={visits:"stats",leads:"leads",comments:"rev",profiles:"users"};const tasks=["visits","leads","comments","profiles"].filter(k=>can(TP[k])||(k==="comments"&&can("rev_ok"))).map(async k=>{try{DATA[k]=await DB.list(k,{limit:k==="visits"?5000:2000,order:k==="profiles"?"created_at.desc":"t.desc"})||[]}catch(e){DATA[k]=[];console.warn(k,e)}});
  try{KV=await DB.kvRefresh()}catch(e){}await Promise.all(tasks)}
-function render(){shell();const m=document.getElementById("main");(V[VIEW]||V.dash)(m);m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
+function render(){if(!okV(VIEW))VIEW=(NAVX()[0]||["security"])[0];shell();const m=document.getElementById("main");Promise.resolve((V[VIEW]||V.dash)(m)).then(()=>gate(m));gate(m);m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
 async function start(){root.innerHTML=`<div class="login"><div class="lbox"><img src="img/logo.jpg" alt=""><h1>در حال بارگذاری داده‌ها…</h1></div></div>`;
- await load();const h=(location.hash||"").slice(1);if(NAV.some(n=>n[0]===h))VIEW=h;render()}
+ try{DB.myPerms&&await DB.myPerms()}catch(e){}await load();const h=(location.hash||"").slice(1);if(NAVX().some(n=>n[0]===h))VIEW=h;render()}
 
 /* ---------- views ---------- */
 const V={};
@@ -128,7 +146,7 @@ V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.
  vr.onchange=set;vd.onchange=set;vq.onchange=set;
  m.querySelector("#vcsv").onclick=()=>copy(["time,ip,country,user,device,browser,os,lang,ref,page,vid"].concat(rows.map(x=>[x.t,x.ip,x.country,x.usr,x.dev,x.br,x.os,x.lang,x.ref,x.page,x.vid].map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(","))).join("\n"));
  m.querySelector("#vclr").onclick=()=>ask("همهٔ بازدیدهای ثبت‌شده پاک شوند؟ این کار برگشت ندارد.",async()=>{await DB.clear("visits");DATA.visits=[];render()})};
-function bindReload(m){m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
+function bindReload(m){gate(m);m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast("کپی شد ✓"),()=>toast("کپی نشد"))}
 V.users=m=>{const q=(Q.u||"").toLowerCase();const rows=DATA.profiles.filter(u=>!q||JSON.stringify(u).toLowerCase().includes(q));
  const LV={};for(const v of DATA.visits){if(!v.usr)continue;const k=String(v.usr).toLowerCase();if(!LV[k]||new Date(v.t)>new Date(LV[k].t))LV[k]=v}
@@ -291,17 +309,44 @@ V.security=m=>{m.innerHTML=head("امنیت")+`<div class="grid2"><div class="bo
  <li>بعد از ۵ تلاش اشتباه، ورود قفل می‌شود و هر بار مدت قفل دو برابر می‌شود (تا ۶۰ دقیقه).</li>
  <li>نشست ادمین بعد از ۳۰ دقیقه بی‌فعالیتی یا ۸ ساعت، و با بستن تب، بسته می‌شود.</li>
  <li>دکمهٔ پنل فقط بعد از ورود ادمین در سایت دیده می‌شود و این صفحه برای موتورهای جستجو مخفی است.</li>
- ${DB.cloud?"<li>دسترسی به داده‌ها با قوانین RLS دیتابیس محدود شده: فقط حساب ادمین می‌تواند بخواند یا تغییر دهد.</li>":""}</ul></div>
+ ${DB.cloud?"<li>دسترسی به داده‌ها با قوانین RLS دیتابیس محدود شده: هر مدیر فقط کارهایی را می‌تواند انجام دهد که مدیر اصلی به او اجازه داده است.</li>":""}</ul></div>
  <div class="box"><h3>تغییر رمز ادمین</h3>${DB.cloud?`<div class="fg"><label>رمز جدید<input id="np" type="password" class="ltr" autocomplete="new-password"></label><label>تکرار رمز<input id="np2" type="password" class="ltr" autocomplete="new-password"></label></div><p></p><button class="btn g" id="npS">تغییر رمز</button><p style="color:var(--mut)">حداقل ۱۲ کاراکتر، شامل حرف و عدد.</p>`:`<p>در حالت پیش‌نمایش رمز قابل تغییر نیست. در نسخهٔ آنلاین از همین‌جا عوض می‌شود.</p>`}</div>
- <div class="box"><h3>مدیران سایت</h3>${DB.cloud?`<div id="adL">در حال بارگذاری…</div><p style="color:var(--mut)">برای افزودن مدیر جدید، اول در Supabase بخش Authentication ← Add user یک کاربر با ایمیل او بسازید، بعد ایمیل را اینجا اضافه کنید.</p>
- <div class="tools"><input id="adE" type="email" class="ltr" placeholder="email@company.com"><button class="btn g" id="adA">افزودن مدیر</button></div>`:"<p>فقط در نسخهٔ آنلاین.</p>"}</div>
+ <div class="box wide" id="adBox"><h3>مدیران سایت و دسترسی‌ها</h3>${DB.cloud?`<div id="adL">در حال بارگذاری…</div>`:"<p>فقط در نسخهٔ آنلاین.</p>"}</div>
  <div class="box"><h3>کاربران سایت</h3><ul><li>رمز کاربران حداقل ۸ کاراکتر با حرف و عدد است و با قفل ۵ تلاش محافظت می‌شود.</li><li>${DB.cloud?"حساب کاربران روی Supabase Auth ذخیره می‌شود و روی هر دستگاهی کار می‌کند.":"در پیش‌نمایش، حساب کاربران فقط روی همان دستگاه است."}</li></ul></div></div>`;
  bindReload(m);const b=m.querySelector("#npS");if(b)b.onclick=async()=>{const a=m.querySelector("#np").value,c=m.querySelector("#np2").value;
   if(a!==c){toast("دو رمز یکی نیستند");return}if(a.length<12||!/[a-zA-Z]/.test(a)||!/\d/.test(a)){toast("رمز ضعیف است: حداقل ۱۲ کاراکتر با حرف و عدد");return}
   const r=await DB.adminPassword(a);toast(r.ok?"رمز عوض شد ✓":"تغییر نکرد: "+r.err)};
- const L=m.querySelector("#adL");if(L){const draw=async()=>{try{const a=await DB.admins();L.innerHTML=(a||[]).map(x=>`<p style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span class="ltr">${E(x.email)}</span>${x.me?`<span class="pill ok">شما</span>`:`<button class="btn s r" data-ar="${E(x.uid)}">حذف</button>`}</p>`).join("");
-   L.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>ask("دسترسی این مدیر برداشته شود؟",async()=>{await DB.removeAdmin(b.dataset.ar);V.security(m)}))}catch(e){L.textContent="خطا: "+e.message}};draw();
-  m.querySelector("#adA").onclick=async()=>{const e=m.querySelector("#adE").value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){toast("ایمیل درست نیست");return}try{const ok=await DB.addAdmin(e);toast(ok?"مدیر اضافه شد ✓":"این ایمیل در Authentication پیدا نشد");draw()}catch(er){toast(er.message)}}}}
+ const L=m.querySelector("#adL");if(L)drawAdmins(m,L)};
+const pc=a=>(a||[]).filter(x=>ALLP.includes(x)).length;
+async function drawAdmins(m,L){let a;try{a=await DB.admins()||[]}catch(e){L.innerHTML=`<p class="err">فهرست مدیران خوانده نشد: ${E(e.message)}</p>`;return}
+ const me=a.find(x=>x.me)||{},legacy=a.length&&a[0].owner===undefined;
+ if(legacy){L.innerHTML=`<p class="mode l">برای فعال شدن فهرست کامل و تعیین دسترسی‌ها، فایل update-4-admin-permissions.sql را یک بار در Supabase اجرا کنید.</p>`+a.map(x=>`<p class="ltr">${E(x.email)}</p>`).join("");return}
+ if(!me.owner){const mine=new Set(me.perms||[]);L.innerHTML=`<p style="color:var(--mut)">فقط مدیر اصلی می‌تواند مدیر اضافه یا حذف کند و دسترسی‌ها را تغییر دهد. دسترسی‌های شما:</p>
+  ${PERMS.map(([g,l])=>`<h4 class="pg">${g}</h4><ul class="pmine">${l.map(([k,t])=>`<li class="${mine.has(k)?"y":"n"}">${mine.has(k)?"✓":"✕"} ${E(t)}</li>`).join("")}</ul>`).join("")}`;return}
+ L.innerHTML=`<p style="color:var(--mut);margin-top:0">مدیر اصلی همیشه همهٔ دسترسی‌ها را دارد. برای هر مدیر دیگر، روی «دسترسی‌ها» بزنید و دقیقاً مشخص کنید چه کارهایی در پنل و در خود سایت می‌تواند انجام دهد. این محدودیت‌ها روی سرور هم اعمال می‌شوند، نه فقط با پنهان کردن دکمه‌ها.</p>
+ <div class="scroll"><table class="adt"><thead><tr><th>ایمیل</th><th>نقش</th><th>دسترسی‌ها</th><th>آخرین ورود</th><th>افزوده‌شده</th><th></th></tr></thead><tbody>
+ ${a.map(x=>`<tr><td class="ltr">${E(x.email)}${x.me?` <span class="pill ok">شما</span>`:""}</td><td>${x.owner?`<span class="pill gold">مدیر اصلی</span>`:`<span class="pill">مدیر</span>`}</td>
+  <td>${x.owner?"همه":`<span class="pcnt"><s><em style="width:${pc(x.perms)/ALLP.length*100}%"></em></s>${nf(pc(x.perms))} از ${nf(ALLP.length)}</span>`}</td><td>${dt(x.last_sign_in)}</td><td>${dt(x.added_at)}</td>
+  <td>${x.owner?"":`<button class="btn s g" data-ap="${E(x.uid)}">دسترسی‌ها</button> <button class="btn s r" data-ar="${E(x.uid)}">حذف</button>`}</td></tr>`).join("")}</tbody></table></div>
+ <h4 class="pg">افزودن مدیر جدید</h4><p style="color:var(--mut)">اول در Supabase بخش Authentication ← Add user یک حساب با ایمیل او بسازید، بعد ایمیل را اینجا وارد کنید. مدیر جدید در ابتدا فقط داشبورد را می‌بیند؛ بعد از افزودن، صفحهٔ دسترسی‌ها باز می‌شود.</p>
+ <div class="tools"><input id="adE" type="email" class="ltr" placeholder="email@company.com"><button class="btn g" id="adA">افزودن مدیر</button></div>`;
+ L.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>ask("این مدیر حذف شود؟ دیگر نمی‌تواند وارد پنل شود.",async()=>{await DB.removeAdmin(b.dataset.ar);toast("حذف شد ✓");drawAdmins(m,L)}));
+ L.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>permEdit(a.find(x=>x.uid===b.dataset.ap),()=>drawAdmins(m,L)));
+ L.querySelector("#adA").onclick=async()=>{const e=L.querySelector("#adE").value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){toast("ایمیل درست نیست");return}
+  try{const ok=await DB.addAdmin(e,["stats"]);if(!ok){toast("این ایمیل در Authentication پیدا نشد");return}toast("مدیر اضافه شد ✓ حالا دسترسی‌هایش را مشخص کنید");
+   const n=(await DB.admins()||[]).find(x=>(x.email||"").toLowerCase()===e.toLowerCase());drawAdmins(m,L);if(n)permEdit(n,()=>drawAdmins(m,L))}catch(er){toast(er.message)}}}
+function permEdit(x,done){const cur=new Set(x.perms||[]);
+ openM(`<h3>دسترسی‌های <span class="ltr">${E(x.email)}</span></h3>
+ <div class="tools"><span style="color:var(--mut)">انتخاب سریع:</span><button class="btn s" data-pp="all">همه</button><button class="btn s" data-pp="view">فقط مشاهده</button><button class="btn s" data-pp="support">پشتیبانی</button><button class="btn s" data-pp="content">محتوا</button><button class="btn s r" data-pp="none">هیچ</button></div>
+ ${PERMS.map(([g,l])=>`<h4 class="pg">${g}</h4><div class="perms">${l.map(([k,t])=>`<label class="pchk"><input type="checkbox" value="${k}" ${cur.has(k)?"checked":""}><i></i><span>${E(t)}</span></label>`).join("")}</div>`).join("")}
+ <p style="color:var(--mut);font-size:13px">«دیدن» هر بخش لازم است تا دکمه‌های همان بخش هم کار کنند. بخش امنیت و تغییر رمز برای همهٔ مدیران باز است، اما افزودن و حذف مدیر و تغییر دسترسی‌ها فقط با مدیر اصلی است.</p>
+ <div class="tools"><button class="btn g" id="ppS">ذخیرهٔ دسترسی‌ها</button><button class="btn" data-close>انصراف</button></div>`);
+ const boxes=[...mp.querySelectorAll(".perms input")];
+ mp.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{const k=b.dataset.pp,set=new Set(k==="all"?ALLP:k==="none"?[]:PRESET[k]);boxes.forEach(c=>c.checked=set.has(c.value))});
+ const dep={stats_del:"stats",users_del:"users",leads_edit:"leads",leads_del:"leads",rev_ok:"rev",rev_del:"rev"};
+ boxes.forEach(c=>c.onchange=()=>{if(c.checked&&dep[c.value]){const d=boxes.find(z=>z.value===dep[c.value]);if(d)d.checked=true}
+  if(!c.checked)boxes.forEach(z=>{if(dep[z.value]===c.value)z.checked=false})});
+ mp.querySelector("#ppS").onclick=async()=>{const perms=boxes.filter(c=>c.checked).map(c=>c.value);try{await DB.setAdminPerms(x.uid,perms);closeM();toast("دسترسی‌ها ذخیره شد ✓");done&&done()}catch(e){toast("ذخیره نشد: "+e.message)}}}
 
 /* modal + confirm */
 function openM(h){mp.innerHTML=h;mod.hidden=false;document.body.style.overflow="hidden";mp.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeM);const f=mp.querySelector("input,select,textarea,button");f&&f.focus()}

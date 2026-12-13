@@ -147,16 +147,30 @@ tr:hover td{background:rgba(243,194,79,.05)}
  .ph figure,.ph img{width:calc(50vw - 30px)}.ph img{height:auto;aspect-ratio:3/2}
  .ur{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--line);border-radius:10px}.dr,.fr{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pill.gold{background:linear-gradient(90deg,#f3c24f,#d9a52c);color:#1a1405}
+.grid2>.box.wide{grid-column:1/-1}
+.pg{margin:18px 0 8px;color:#f3c24f;font-size:14px}
+.pcnt{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.pcnt s{display:block;width:70px;height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;text-decoration:none}.pcnt em{display:block;height:100%;background:linear-gradient(90deg,#f3c24f,#2fbf71)}
+.perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pchk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);cursor:pointer;border:1px solid transparent;transition:.2s}
+.pchk:hover{border-color:rgba(243,194,79,.35)}.pchk input{position:absolute;opacity:0;pointer-events:none}
+.pchk i{flex:none;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:.25s}
+.pchk i:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.25s}
+.pchk input:checked+i{background:#2fbf71}.pchk input:checked+i:after{right:19px}
+.pchk input:focus-visible+i{outline:2px solid #f3c24f;outline-offset:2px}
+.pchk span{font-size:13.5px;line-height:1.5}
+.pmine{list-style:none;padding:0;margin:0;display:grid;gap:4px}.pmine li.y{color:#7be3a8}.pmine li.n{color:var(--mut);opacity:.7}
+#mp:has(.perms){max-width:760px}
 </style>
 </head>
 <body>
 <div id="root"><div class="login"><div class="lbox"><img src="img/logo.jpg" alt=""><h1>در حال بارگذاری…</h1></div></div></div>
 <div class="mod" id="mod" hidden><div class="mp" id="mp" role="dialog" aria-modal="true"></div></div>
 <script src="data/projects.js?v=1797110180"></script>
-<script src="js/cfg.js?v=1797118000"></script>
-<script src="js/db.js?v=1797118000"></script>
-<script src="js/sec.js?v=1797118000"></script>
+<script src="js/cfg.js?v=1797128000"></script>
+<script src="js/db.js?v=1797128000"></script>
+<script src="js/sec.js?v=1797128000"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.scroll td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="js/admin.js?v=1797125000"></script>
+<script src="js/admin.js?v=1797128000"></script>
 </body>
 </html>

@@ -877,10 +877,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797127000"></script>
-<script src="js/cfg.js?v=1797127000"></script>
-<script src="js/db.js?v=1797127000"></script>
-<script src="js/sec.js?v=1797127000"></script>
+<script src="data/projects.js?v=1797128000"></script>
+<script src="js/cfg.js?v=1797128000"></script>
+<script src="js/db.js?v=1797128000"></script>
+<script src="js/sec.js?v=1797128000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1660,7 +1660,7 @@ function welcome(kind){document.querySelectorAll(".wlc").forEach(x=>x.remove());
  const sub=adm?F("به پنل مدیریت EuroTurk Capital خوش آمدید. همه‌چیز آماده است؛ از اینجا سایت را مدیریت و ویرایش کنید.","Welcome to the EuroTurk Capital admin. Everything is ready: manage and edit the site from here.")
   :kind==="new"?F("حساب شما ساخته شد. از این به بعد لایک‌ها و مقایسه‌هایتان روی هر دستگاهی با شماست و پروژه‌های مناسب شما را پیشنهاد می‌کنیم.","Your account is ready. Your likes and comparisons now follow you, and we'll suggest projects that fit you.")
   :F("خوشحالیم که دوباره شما را می‌بینیم. لایک‌ها و مقایسه‌هایتان سر جایشان هستند.","Good to see you again. Your likes and comparisons are right where you left them.");
- const chips=adm?[["#",F("پنل ادمین","Admin panel"),"admin.html"],["edit",F("ویرایش سایت","Edit site")]]
+ const chips=adm?[["#",F("پنل ادمین","Admin panel"),"admin.html"],...(!window.ETCDB||!ETCDB.can||ETCDB.can("site_edit")?[["edit",F("ویرایش سایت","Edit site")]]:[])]
   :[["foru",F(`پیشنهادهای شما${sg?" ("+nf(sg)+")":""}`,`For you${sg?" ("+sg+")":""}`)],["fav",F(`لایک‌ها (${nf(fv)})`,`Likes (${fv})`)]];
  const d=document.createElement("div");d.className="wlc"+(adm?" adm":"");d.setAttribute("role","status");
  d.innerHTML=`<div class="wlc-bg"></div><div class="wlc-c">${Array.from({length:14},(_,i)=>`<i class="wsp" style="--a:${i*360/14}deg;--d:${(i%4)*60}ms"></i>`).join("")}
@@ -1738,6 +1738,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797127000"></script>
+<script src="js/edit.js?v=1797128000"></script>
 </body>
 </html>
