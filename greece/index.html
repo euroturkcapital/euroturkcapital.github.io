@@ -263,6 +263,22 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swap{0%{opacity:0;transform:translateX(30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
+/* support */
+#support{padding-top:10px}
+.sup{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:start;position:relative}
+@media(max-width:860px){.sup{grid-template-columns:1fr}}
+.supl{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.supl li{position:relative;padding-inline-start:26px}.supl li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--gr);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:900}
+.supm{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;font-size:14px}.supm small{display:block;color:var(--mut);font-size:12px}
+.supf{display:grid;gap:12px;padding:20px}.supf label[hidden]{display:none}.supf label{display:grid;gap:6px;font-weight:700;font-size:14px}
+.supf input,.supf select,.supf textarea{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;width:100%}
+.supf textarea{min-height:120px;resize:vertical}
+.supf input:focus,.supf select:focus,.supf textarea:focus{outline:none;border-color:var(--gr);box-shadow:0 0 0 4px color-mix(in srgb,var(--gr) 18%,transparent)}
+.supf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.supf .two{grid-template-columns:1fr}}
+.supf .btn{background:var(--navy);color:#fff;min-height:50px}
+.supf .aerr{color:#d33;margin:0;font-size:13px;min-height:0}
+.supok{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;border-radius:16px;padding:14px 16px;background:linear-gradient(90deg,rgba(31,170,89,.14),rgba(201,162,74,.14));border:1px solid rgba(31,170,89,.4);animation:wlcIn .6s cubic-bezier(.2,1.35,.35,1) backwards}
+.supok span{grid-row:span 2;width:40px;height:40px;border-radius:50%;background:#1faa59;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900}.supok small{color:var(--mut)}
+
 /* welcome card */
 .wlc{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:18px}
 .wlc-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(11,31,75,.55),rgba(3,10,25,.72));backdrop-filter:blur(6px);animation:fadeIn .4s both}
@@ -818,6 +834,7 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
  </div>
 </div></section>
 
+<section id="support"><div class="w"></div></section>
 <section id="reviews"><div class="w"></div></section>
 <footer id="contact"><div class="w">
  <div><h2 data-t="fH2">با مشاور صحبت کنید</h2><p data-t="fP">مشاوره فارسی برای خرید ملک در آتن و گلدن ویزای یونان.</p>
@@ -830,10 +847,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797117000"></script>
-<script src="js/cfg.js?v=1797117000"></script>
-<script src="js/db.js?v=1797117000"></script>
-<script src="js/sec.js?v=1797117000"></script>
+<script src="data/projects.js?v=1797118000"></script>
+<script src="js/cfg.js?v=1797118000"></script>
+<script src="js/db.js?v=1797118000"></script>
+<script src="js/sec.js?v=1797118000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -1141,6 +1158,7 @@ const KB=()=>JSON.stringify({facts:FACTS,visitor:{goal:LEAD.goal,budget:LEAD.bud
  projects:P.map(p=>({code:p.code,title:p.name.en,area:p.loc.en,region:RG[p.reg][1],fromEUR:p.min||null,toEUR:p.max||null,eurPerM2:p.ppm?Math.round(p.ppm):null,available:p.nAv,total:p.nU,beds:p.beds,sizes:p.size.en,delivery:p.del.en,stage:p.stage||"unknown",goldenVisa:p.gvL.en,gvRoute:p.res,gvMinEUR:p.res!=="dev"?p.gvMin:null,energy:p.energy||null,
   units:(p.units||[]).filter(u=>u[4]==="av"||u[4]==="inq").filter(u=>u[3]).sort((a,b)=>a[3]-b[3]).slice(0,4).map(u=>[u[0],u[1],u[2],u[3],u[4]==="av"?"available":"inquiry",u[5]])}))});
 const TH={fa:["در حال بررسی سؤال شما","جستجو در پروژه‌ها و قوانین گلدن ویزا","در حال آماده‌سازی پاسخ"],en:["Reading your question","Searching projects and Golden Visa rules","Preparing your answer"]};
+function aiLog(q,a){try{if(!window.ETCDB||(window.ETCSEC&&ETCSEC.adminOn()))return;let u="";try{u=localStorage.getItem("etc_sess")||""}catch(e){}ETCDB.addLead({src:"aiq",vid:window.ETCVID||"",dev:window.ETCDEV||"",usr:u,text:JSON.stringify({q:String(q).slice(0,300),a:String(a).slice(0,620)})})}catch(e){}}
 function think(lg){const d=document.createElement("div");d.className="msg a think pop";d.innerHTML='<span class="th-orb"></span><span class="th-tx"></span><span class="th-dt"><i></i><i></i><i></i></span>';const tx=d.querySelector(".th-tx"),ph=TH[lg||L]||TH.fa;let i=0;tx.textContent=ph[0];d._iv=setInterval(()=>{i=Math.min(i+1,ph.length-1);tx.style.opacity=0;setTimeout(()=>{tx.textContent=ph[i];tx.style.opacity=.85},250)},1100);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 function unthink(d){clearInterval(d._iv);d._iv=0;d.className="msg a pop";d.innerHTML="";return d}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1173,12 +1191,12 @@ setTimeout(getS,0);
 let busy=false;
 async function ask(q){if(!q.trim()||busy)return;busy=true;add("user",q);{const b=budgetOf(q);if(b)LEAD.budget=money(b,"EUR")}
  const qL=/[\u0600-\u06FF]/.test(q)?"fa":/[a-z]/i.test(q)?"en":L;const t0=Date.now(),d=think(qL);let sample=null;try{sample=await Promise.race([getS(),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){}
- if(!sample){const L0=L;let ans;L=qL;try{ans=local(q)}finally{L=L0}await wait(Math.max(0,1300+Math.min(1500,ans.length*4)+Math.random()*500-(Date.now()-t0)));unthink(d);await typeOut(d,ans);waBtn(d,q);busy=false;return}
+ if(!sample){const L0=L;let ans;L=qL;try{ans=local(q)}finally{L=L0}await wait(Math.max(0,1300+Math.min(1500,ans.length*4)+Math.random()*500-(Date.now()-t0)));unthink(d);await typeOut(d,ans);waBtn(d,q);aiLog(q,ans);busy=false;return}
  const sys=`${RULES}\n\nKNOWLEDGE (verified facts and our live project database; use ONLY this for facts and projects):\n${KB()}`;
  hist.push({role:"user",content:q});
  const conv=[{role:"user",content:sys+"\n\nVisitor: "+hist[0].content},...hist.slice(1)];
  try{const r=await sample(conv,{cache:false,modelTier:"quick",onText:({text})=>{if(d._iv){unthink(d);d.classList.add("typ")}d.textContent=text;msgs.scrollTop=msgs.scrollHeight}});
-  if(d._iv)unthink(d);d.classList.remove("typ");d.textContent=r.text;hist.push({role:"assistant",content:r.text});waBtn(d,q)}
+  if(d._iv)unthink(d);d.classList.remove("typ");d.textContent=r.text;hist.push({role:"assistant",content:r.text});waBtn(d,q);aiLog(q,r.text)}
  catch(e){hist.pop();if(d._iv)unthink(d);d.textContent=e&&e.code==="not_granted"?s("offline")+"\n\n"+local(q):s("err");waBtn(d,q)}
  busy=false}
 document.getElementById("cf").addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("ci");const q=i.value;i.value="";ask(q)});
@@ -1201,7 +1219,7 @@ function apply(){
   document.getElementById("wa").href=waLink(L==="fa"?"سلام، از سایت EuroTurk Capital پیام می‌دهم.":"Hi, I'm writing from the EuroTurk Capital website.");
  fbar();lists();compare();chipset("fGoal",["eu","inv"],"goal");chipset("fPar",["n","y"],"par");chipset("fSp",["y","n"],"sp");finder();fbar();csearch();clock();sugg();admBtn();slide(si);reveal();ext();acctBtn();if(!document.getElementById("drw").hidden)acct();
  if(!msgs.children.length||msgs.children.length===1){msgs.innerHTML="";add("a",s("hello"))}
-if(typeof hub==="function")hub();
+if(typeof hub==="function")hub();if(typeof support==="function")support();
 }
 
 /* ===== round 3: family finder, calculators, wall, case tracker, guide, trust, build progress, favorites, rates ===== */
@@ -1407,7 +1425,7 @@ function admBtn(){let b=document.getElementById("admB");b&&b.remove();b=null;con
  br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"other",
  os=/Windows/.test(ua)?"Windows":/iPhone|iPad|iOS/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Mac OS/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"other";
  let vid;try{vid=localStorage.getItem("etc_vid");if(!vid){vid=Math.random().toString(36).slice(2,10);localStorage.setItem("etc_vid",vid)}}catch(e){vid="?"}
- const usr=()=>{try{return localStorage.getItem("etc_sess")||""}catch(e){return""}};window.ETCDEV=dev;
+ const usr=()=>{try{return localStorage.getItem("etc_sess")||""}catch(e){return""}};window.ETCDEV=dev;window.ETCVID=vid;window.ETCUA={br,os};
  if(window.ETCDB&&!(window.ETCSEC&&ETCSEC.adminOn())){try{if(!sessionStorage.getItem("etc_vlog")){sessionStorage.setItem("etc_vlog","1");ETCDB.logVisit({vid,dev,br,os,lang:navigator.language||"",ref:document.referrer?document.referrer.split("/")[2]||"":"",page:location.pathname,w:innerWidth,usr:usr()})}}catch(e){}}
  document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;let txt="";try{txt=decodeURIComponent((a.href.split("text=")[1]||""))}catch(er){}
   window.ETCDB&&ETCDB.addLead({vid,dev,src:a.closest("#pm")?"project":a.closest("#assistant,.msgs")?"ai":"site",text:txt.slice(0,900),usr:usr()})},true)})();
@@ -1433,7 +1451,7 @@ const ACC={all(){try{return JSON.parse(localStorage.getItem("etc_accts")||"{}")}
 async function phash(pw,salt,it){if(window.ETCSEC&&crypto&&crypto.subtle)return ETCSEC.pbk(pw,salt,it||120000);const enc=new TextEncoder();
  if(crypto&&crypto.subtle){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:120000,hash:"SHA-256"},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
  let h=0;for(const c of salt+pw)h=(h*31+c.charCodeAt(0))|0;return "x"+h}
-function syncAcct(){const u=ACC.sess();if(!u)return;const a=ACC.all();if(!a[u])return;a[u]={...a[u],user:USER,fav:FAV,cmp:sel,at:Date.now()};ACC.put(a);window.ETCDB&&ETCDB.userSave({user:USER,fav:FAV,cmp:sel})}
+function syncAcct(){const u=ACC.sess();if(!u)return;const a=ACC.all();if(!a[u])return;a[u]={...a[u],user:USER,fav:FAV,cmp:sel,at:Date.now()};ACC.put(a);window.ETCDB&&ETCDB.userSave({user:USER,fav:FAV,cmp:sel,ua:window.ETCUA||null})}
 function loadAcct(u){const a=ACC.all()[u];if(!a)return false;USER=a.user||null;FAV=(a.fav||[]).filter(id=>P.some(p=>p.id===id));sel=(a.cmp||[]).filter(id=>P.some(p=>p.id===id)).slice(0,MAXC);
  try{localStorage.setItem("etc_user",JSON.stringify(USER));localStorage.setItem("etc_fav",JSON.stringify(FAV));localStorage.setItem("etc_cmp",JSON.stringify(sel))}catch(e){}return true}
 function logout(){syncAcct();window.ETCDB&&setTimeout(()=>ETCDB.userLogout(),900);ACC.setSess("");USER=null;FAV=[];sel=[];try{["etc_user","etc_fav","etc_cmp"].forEach(k=>localStorage.removeItem(k))}catch(e){}CAT="all";AT="sug";AMODE="in";apply();toast(F("از حساب خارج شدید. اطلاعاتتان محفوظ است.","Signed out. Your data is kept."))}
@@ -1482,20 +1500,21 @@ function bindForm(){
    S&&S.ok(un);}
    }finally{lS.disabled=false}
    const gf=[...FAV];ACC.setSess(un);loadAcct(un);if(gf.length){FAV=[...new Set([...FAV,...gf])];try{localStorage.setItem("etc_fav",JSON.stringify(FAV))}catch(e){}syncAcct()}
-   AT="sug";CAT="foru";apply();closeAcct();welcome("user")};
+   AT="sug";CAT="foru";apply();closeAcct();try{syncAcct()}catch(e){}welcome("user")};
   lS.onclick=go;document.getElementById("lP").onkeydown=e=>{if(e.key==="Enter")go()};return}
  const G=document.getElementById("uG");
  G.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;DRAFT.goals=DRAFT.goals.includes(v)?DRAFT.goals.filter(x=>x!==v):[...DRAFT.goals,v];b.classList.toggle("on")};
  document.getElementById("uS").onclick=async()=>{const n=document.getElementById("uN").value.trim();
   const isNew=!USER;let un=ACC.sess();
   if(isNew){un=document.getElementById("uU").value.trim().toLowerCase();const pw=document.getElementById("uPw").value;
-   if(/^(admin|administrator|root|support|etc|euroturk|euroturkcapital|kianabarnak|anliayda52|modir|owner)/.test(un)){aerr(F("این نام کاربری رزرو شده است.","That username is reserved."));return}
+   if(/^(admin|administrator|root|support|etc|euroturk|euroturkcapital|anliayda52|modir|owner)/.test(un)){aerr(F("این نام کاربری رزرو شده است.","That username is reserved."));return}
    if(!UNRE.test(un)){aerr(F("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد، نقطه یا _ باشد.","Username must be 3–20 letters, numbers, dots or _."));return}
-   if(ACC.all()[un]){aerr(F("این نام کاربری قبلاً گرفته شده.","That username is taken."));return}
+   if(!(window.ETCDB&&ETCDB.cloud)&&ACC.all()[un]){aerr(F("این نام کاربری قبلاً گرفته شده.","That username is taken."));return}
    if(window.ETCSEC?!ETCSEC.strong(pw):pw.length<8){aerr(F("رمز عبور حداقل ۸ کاراکتر و شامل حرف انگلیسی و عدد باشد.","Password needs 8+ characters with letters and numbers."));return}
    
    if(n.length<2){aerr(F("نام خود را بنویسید.","Please enter your name."));return}
    if(window.ETCDB&&ETCDB.cloud){const b=document.getElementById("uS");b.disabled=true;const r=await ETCDB.userSignup(un,pw,n);b.disabled=false;
+    if(!r.ok&&r.err==="taken"){AMODE="in";acct();setTimeout(()=>{const u=document.getElementById("lU"),p=document.getElementById("lP"),s=document.getElementById("lS");if(u&&p&&s){u.value=un;p.value=pw;s.click()}},60);return}
     if(!r.ok){aerr(r.err==="taken"?F("این نام کاربری قبلاً گرفته شده.","That username is taken."):r.err==="rate"?F("تلاش زیاد؛ کمی بعد امتحان کنید.","Too many tries; wait a little."):r.err==="weak"?F("رمز عبور ضعیف است.","Password is too weak."):F("ثبت‌نام انجام نشد. دوباره امتحان کنید.","Sign-up failed. Try again."));return}
     const a=ACC.all();a[un]={cloud:1,created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}else{
    const s=window.ETCSEC?ETCSEC.salt():Math.random().toString(36).slice(2)+Date.now().toString(36),a=ACC.all();a[un]={s,it:310000,h:await phash(pw,s,310000),created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}}
@@ -1547,6 +1566,36 @@ if(window.ETCDB){ETCDB.approvedComments().then(r=>{REV=r||[];reviews()});
   if(ETCDB.hasUserSess())ETCDB.userTouch(window.ETCDEV||"")}}
 
 
+
+/* ===== support tickets ===== */
+const TSUB=[["gv","گلدن ویزا و اقامت","Golden Visa & residency"],["buy","خرید ملک","Buying property"],["proj","سؤال دربارهٔ یک پروژه","About a project"],["acc","حساب کاربری و سایت","Account & website"],["other","سایر","Other"]];
+function support(){const el=document.querySelector("#support .w");if(!el)return;let mine=[];try{mine=JSON.parse(localStorage.getItem("etc_tk")||"[]")}catch(e){}
+ el.innerHTML=`<div class="sup"><div class="supi"><span class="flag" style="color:var(--gr)">${F("پشتیبانی و تیکت","Support & tickets")}</span>
+ <h2>${F("جواب سؤالتان را پیدا نکردید؟ تیکت بفرستید","Didn't find your answer? Send a ticket")}</h2>
+ <p class="sub">${F("سؤال یا درخواستتان را بنویسید. کارشناسان EuroTurk Capital آن را بررسی می‌کنند و پاسخ را در واتساپ برایتان می‌فرستند.","Write your question or request. Our advisors review it and reply to you on WhatsApp.")}</p>
+ <ul class="supl"><li>${F("پاسخ کارشناس واقعی، نه ربات","A real advisor replies, not a bot")}</li><li>${F("پاسخ مستقیم در واتساپ به شمارهٔ خودتان","Reply straight to your WhatsApp")}</li><li>${F("اطلاعات شما فقط برای پاسخ استفاده می‌شود","Your details are only used to reply")}</li></ul>
+ ${mine.length?`<div class="supm"><b>${F("تیکت‌های شما","Your tickets")}</b>${mine.slice(-4).reverse().map(x=>`<div><span class="ltr">#${esc(x.tid)}</span> ${esc(x.sub)}<small>${new Date(x.t).toLocaleDateString(L==="fa"?"fa-IR":"en-GB")} · ${F("ارسال شد؛ پاسخ در واتساپ","Sent; reply on WhatsApp")}</small></div>`).join("")}</div>`:""}</div>
+ <form class="supf box" id="tkF" novalidate>
+  <div class="two"><label>${F("نام","Name")}<input id="tkN" autocomplete="name" value="${esc(USER&&USER.name||"")}" required></label><label>${F("شمارهٔ واتساپ","WhatsApp number")}<input id="tkP" type="tel" class="ltr" placeholder="+98 912 …" autocomplete="tel" value="${esc(USER&&USER.phone||"")}" required></label></div>
+  <label>${F("موضوع","Subject")}<select id="tkS">${TSUB.map(s=>`<option value="${s[0]}">${L==="fa"?s[1]:s[2]}</option>`).join("")}</select></label>
+  <label id="tkPw" hidden>${F("کد پروژه","Project code")}<input id="tkC" class="ltr" placeholder="GR-002" value="${esc(CURP||"")}"></label>
+  <label>${F("متن پیام","Message")}<textarea id="tkM" rows="5" maxlength="650" placeholder="${F("سؤال یا درخواستتان را کامل بنویسید…","Describe your question or request…")}" required></textarea></label>
+  <p class="aerr" id="tkE" role="alert"></p>
+  <button class="btn" id="tkB">${F("ارسال تیکت","Send ticket")}</button>
+ </form></div>`;
+ const sS=document.getElementById("tkS"),pw=document.getElementById("tkPw");sS.onchange=()=>{pw.hidden=sS.value!=="proj"};
+ document.getElementById("tkF").onsubmit=async e=>{e.preventDefault();const n=document.getElementById("tkN").value.trim(),ph=document.getElementById("tkP").value.trim(),msg=document.getElementById("tkM").value.trim(),er=document.getElementById("tkE");
+  if(n.length<2){er.textContent=F("لطفاً نامتان را بنویسید.","Please enter your name.");return}
+  if(fa2en(ph).replace(/\D/g,"").length<8){er.textContent=F("شمارهٔ واتساپ را درست وارد کنید تا بتوانیم پاسخ دهیم.","Enter a valid WhatsApp number so we can reply.");return}
+  if(msg.length<5){er.textContent=F("لطفاً متن پیام را بنویسید.","Please write your message.");return}
+  er.textContent="";const b=document.getElementById("tkB");b.disabled=true;b.textContent=F("در حال ارسال…","Sending…");
+  const sub=TSUB.find(s=>s[0]===sS.value),tid=Date.now().toString(36).slice(-4).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+  const o={tid,n:n.slice(0,60),ph:fa2en(ph).slice(0,30),sub:sub[1],p:sS.value==="proj"?document.getElementById("tkC").value.trim().slice(0,12):"",msg:msg.slice(0,650)};
+  let u="";try{u=localStorage.getItem("etc_sess")||""}catch(x){}
+  try{await ETCDB.addLead({src:"ticket",vid:window.ETCVID||"",dev:window.ETCDEV||"",usr:u,text:JSON.stringify(o)});
+   try{mine.push({tid,sub:L==="fa"?sub[1]:sub[2],t:Date.now()});localStorage.setItem("etc_tk",JSON.stringify(mine.slice(-10)))}catch(x){}
+   support();const f=document.querySelector("#support .sup");const ok=document.createElement("div");ok.className="supok";ok.innerHTML=`<span>✓</span><b>${F("تیکت شما ثبت شد","Your ticket was sent")}</b><small>${F(`شمارهٔ پیگیری: #${tid} · پاسخ را در واتساپ دریافت می‌کنید.`,`Tracking number: #${tid}. We'll reply on WhatsApp.`)}</small>`;f.prepend(ok);burst();ok.scrollIntoView({block:"center",behavior:"smooth"})}
+  catch(x){b.disabled=false;b.textContent=F("ارسال تیکت","Send ticket");er.textContent=F("ارسال نشد. اتصال اینترنت را بررسی کنید یا در واتساپ پیام دهید.","Couldn't send. Check your connection or message us on WhatsApp.")}}}
 /* ===== welcome card after sign-in ===== */
 function welcome(kind){document.querySelectorAll(".wlc").forEach(x=>x.remove());
  const hr=new Date().getHours(),fa=L==="fa";
@@ -1576,7 +1625,7 @@ function welcome(kind){document.querySelectorAll(".wlc").forEach(x=>x.remove());
  let tm=setTimeout(bye,MO()?3500:5200);const cc=d.querySelector(".wlc-c");cc.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse")return;clearTimeout(tm);d.classList.add("hold")});cc.addEventListener("pointerleave",e=>{if(e.pointerType!=="mouse")return;clearTimeout(tm);tm=setTimeout(bye,2500)});
  if(!MO())burst()}
 /* ===== multi-page router (hash) ===== */
-const PG={home:["top","hub","process","guide","reviews"],greece:["greece"],compare:["compare"],tools:["tools"],assistant:["assistant"],about:["about","trust","wall","reviews"]};
+const PG={home:["top","hub","process","guide","reviews"],greece:["greece"],compare:["compare"],tools:["tools"],assistant:["assistant","support"],about:["about","trust","wall","reviews"]};
 const PGN={greece:["پروژه‌ها","Projects"],compare:["مقایسه","Compare"],tools:["ماشین‌حساب","Calculators"],assistant:["دستیار هوشمند","AI assistant"],about:["درباره ما","About us"]};
 const SECS=[...document.querySelectorAll("body>section[id]")];
 let CURPG=null;
@@ -1635,6 +1684,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797117000"></script>
+<script src="js/edit.js?v=1797118000"></script>
 </body>
 </html>

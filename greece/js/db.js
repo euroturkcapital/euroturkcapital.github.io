@@ -69,7 +69,7 @@ async function delMedia(url){if(!cloud||!url.startsWith(C.url))return;const path
 async function userSignup(un,pw,name){const r=await fetch(C.url+"/auth/v1/signup",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw,data:{username:un,name}})});
  const j=await r.json();if(!r.ok){const m=(j.msg||j.message||j.error_description||"")+"";return {err:/already|registered|exists/i.test(m)?"taken":r.status===429?"rate":/password/i.test(m)?"weak":"net"}}
  if(!j.access_token)return {err:"confirm"};setSess("usr",j);
- try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name}})}catch(e){}return {ok:true}}
+ try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name}})}catch(e){}userTouch(window.ETCDEV||"");return {ok:true}}
 async function userLogin(un,pw){const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw})});
  const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
  try{const ad=await fetch(C.url+"/rest/v1/admins?select=uid",{headers:{apikey:C.key,Authorization:"Bearer "+j.access_token}}).then(x=>x.ok?x.json():[]);
@@ -77,7 +77,7 @@ async function userLogin(un,pw){const r=await fetch(C.url+"/auth/v1/token?grant_
  setSess("usr",j);
  let p=null;try{p=(await req("/rest/v1/profiles?select=*&id=eq."+j.user.id,{kind:"usr"}))[0]||null}catch(e){}
  if(!p){try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:(j.user.user_metadata||{}).name||un}})}catch(e){}}
- return {ok:true,profile:p}}
+ userTouch(window.ETCDEV||"");return {ok:true,profile:p}}
 let saveT=null;
 function userSave(data){if(!cloud||!sess("usr"))return;clearTimeout(saveT);saveT=setTimeout(async()=>{const s=sess("usr");if(!s)return;
  try{await req("/rest/v1/profiles?id=eq."+s.uid,{method:"PATCH",kind:"usr",headers:{Prefer:"return=minimal"},body:{data,name:data.user&&data.user.name||null,phone:data.user&&data.user.phone||null}})}catch(e){}},800)}

@@ -45,7 +45,7 @@ function logout(){DB.adminLogout();loginView("از پنل خارج شدید.")}
 
 /* ---------- shell ---------- */
 const NAV=[["dash",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',"داشبورد"],["visits",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',"بازدیدها"],["users",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',"کاربران"],["projects",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>',"پروژه‌ها"],["leads",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg>',"درخواست‌ها"],["comments",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',"نظرات"],["content",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',"متن‌ها"],["media",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',"عکس‌ها"],["security",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',"امنیت"]];
-function shell(){const nNew=DATA.leads.filter(l=>l.st==="new").length,nC=DATA.comments.filter(c=>!c.approved).length,cur=NAV.find(n=>n[0]===VIEW)||NAV[0];
+function shell(){const nNew=DATA.leads.filter(l=>l.st==="new"&&l.src!=="aiq").length,nC=DATA.comments.filter(c=>!c.approved).length,cur=NAV.find(n=>n[0]===VIEW)||NAV[0];
  root.innerHTML=`<div class="mtop"><button class="hbg" id="hbg" aria-label="منو" aria-expanded="false"><span></span><span></span><span></span></button><b>${cur[1]}${cur[2]}</b><a class="btn s" href="${HOME}">سایت</a></div>
  <div class="scrim" id="scrim"></div>
  <div class="app"><aside class="side" id="side"><div class="brand"><img src="img/logo.jpg" alt=""><div><b>EuroTurk<span>Capital</span></b><small>پنل مدیریت</small></div></div>
@@ -94,7 +94,7 @@ V.dash=m=>{const v=DATA.visits,now=new Date(),today=dayKey(now);
  const sum=(a,b)=>days.slice(a,b).reduce((s,d)=>s+(byDay[d]||0),0),w1=sum(7,14),w0=sum(0,7),gr=w0?Math.round((w1-w0)/w0*100):null;
  const uniq=new Set(v.filter(x=>dayKey(x.t)===today).map(x=>x.vid||x.ip)).size;
  const P=projects().filter(p=>p._st!=="del"),av=P.reduce((s,p)=>s+(p.u||[]).filter(u=>u[4]==="av").length,0);
- const ld=DATA.leads.filter(l=>l.st==="new").length,cw=DATA.comments.filter(c=>!c.approved).length;
+ const ld=DATA.leads.filter(l=>l.st==="new"&&l.src!=="aiq").length,cw=DATA.comments.filter(c=>!c.approved).length;
  const ldDays=days.map(d=>DATA.leads.filter(l=>dayKey(l.t)===d).length),last7=days.slice(7).map(d=>byDay[d]||0);
  const h=now.getHours(),hi=h<12?"صبح بخیر":h<18?"روز بخیر":"عصر بخیر";
  const K=(ic,col,label,val,sub,sp)=>`<div class="kpi" style="--c:${col}"><div class="kh"><span class="ki">${svgI(ic)}</span><small>${label}</small></div><b>${val}</b><i>${sub}</i>${sp||""}</div>`;
@@ -113,7 +113,7 @@ V.dash=m=>{const v=DATA.visits,now=new Date(),today=dayKey(now);
  <div class="g2a"><div class="box"><h3>رشد سایت <small>بازدید ۱۴ روز اخیر</small></h3>${area(days,byDay)}</div><div class="box"><h3>دستگاه بازدیدکننده‌ها</h3>${donut(cnt(v,x=>x.dev),DEV)}</div></div>
  <div class="grid2"><div class="box"><h3>مرورگر</h3>${hbars(cnt(v,x=>x.br))}</div><div class="box"><h3>سیستم‌عامل</h3>${hbars(cnt(v,x=>x.os))}</div>
  <div class="box"><h3>منبع ورود</h3>${hbars(cnt(v,x=>x.ref||"مستقیم"))}</div><div class="box"><h3>کشور</h3>${hbars(cnt(v.filter(x=>x.country),x=>CN(x.country)))}</div></div>
- <div class="box"><h3>آخرین درخواست‌ها</h3><div class="feed">${DATA.leads.slice(0,6).map(l=>`<div><span class="ki" style="--c:#ff5a7a">${svgI("msg",18)}</span><p>${E((l.text||"").slice(0,160))}<small>${dt(l.t)} · ${lsPill(l.st)}</small></p></div>`).join("")||`<div class="empty">درخواستی ثبت نشده</div>`}</div></div>`;
+ <div class="box"><h3>آخرین درخواست‌ها</h3><div class="feed">${DATA.leads.filter(l=>l.src!=="aiq").slice(0,6).map(l=>`<div><span class="ki" style="--c:#ff5a7a">${svgI("msg",18)}</span><p>${l.src==="ticket"?"🎫 ":""}${E((l.src==="ticket"?((LJ(l.text)||{}).sub||"")+" · "+((LJ(l.text)||{}).msg||""):(l.text||"")).slice(0,160))}<small>${dt(l.t)} · ${lsPill(l.st)}</small></p></div>`).join("")||`<div class="empty">درخواستی ثبت نشده</div>`}</div></div>`;
  m.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{VIEW=b.dataset.go;render();if(b.hasAttribute("data-add"))setTimeout(()=>{const a=document.getElementById("padd");a&&a.click()},50)})};
 const lsPill=s=>`<span class="pill ${s==="new"?"new":s==="done"?"ok":"wait"}">${LST[s]||s}</span>`;
 V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.r)*864e5;
@@ -131,26 +131,58 @@ V.visits=m=>{const f=Q.v||{r:"7",d:""};const since=f.r==="all"?0:Date.now()-(+f.
 function bindReload(m){m.querySelectorAll("[data-reload]").forEach(b=>b.onclick=async()=>{b.disabled=true;await load();render()})}
 function copy(t){navigator.clipboard.writeText(t).then(()=>toast("کپی شد ✓"),()=>toast("کپی نشد"))}
 V.users=m=>{const q=(Q.u||"").toLowerCase();const rows=DATA.profiles.filter(u=>!q||JSON.stringify(u).toLowerCase().includes(q));
+ const LV={};for(const v of DATA.visits){if(!v.usr)continue;const k=String(v.usr).toLowerCase();if(!LV[k]||new Date(v.t)>new Date(LV[k].t))LV[k]=v}
+ const NV={};for(const v of DATA.visits){if(v.usr){const k=String(v.usr).toLowerCase();NV[k]=(NV[k]||0)+1}}
  m.innerHTML=head("کاربران",`<input id="uq" placeholder="جستجوی نام، یوزر، تلفن…" value="${E(Q.u||"")}">`)+
- `<div class="scroll"><table><thead><tr><th>نام کاربری</th><th>نام</th><th>تلفن</th><th>عضویت</th><th>آخرین ورود</th><th>آخرین IP</th><th>دستگاه</th><th>لایک‌ها</th><th>مقایسه</th><th></th></tr></thead><tbody>
- ${rows.map(u=>{const d=u.data||{};return `<tr><td class="ltr">${E(u.username||"")}</td><td>${E(u.name||(d.user&&d.user.name)||"—")}</td><td class="ltr">${E(u.phone||(d.user&&d.user.phone)||"—")}</td><td>${dt(u.created_at)}</td><td>${dt(u.last_seen)}</td><td class="ltr">${E(u.last_ip||"—")}</td><td>${E(DEV[u.dev]||u.dev||"—")}</td><td>${nf((d.fav||[]).length)}</td><td>${nf((d.cmp||[]).length)}</td>
- <td><button class="btn s" data-ud="${E(u.id)}">جزئیات</button> <button class="btn s r" data-ux="${E(u.id)}">حذف</button></td></tr>`}).join("")||`<tr><td colspan="10" class="empty">کاربری ثبت‌نام نکرده</td></tr>`}</tbody></table></div>`;
+ `<div class="scroll"><table><thead><tr><th>نام کاربری</th><th>نام</th><th>تلفن</th><th>عضویت</th><th>آخرین ورود</th><th>آخرین IP</th><th>کشور</th><th>دستگاه</th><th>مرورگر · سیستم</th><th>بازدیدها</th><th>لایک‌ها</th><th>مقایسه</th><th></th></tr></thead><tbody>
+ ${rows.map(u=>{const d=u.data||{},k=String(u.username||"").toLowerCase(),v=LV[k]||{};
+  const pl=u.last_seen?new Date(u.last_seen):null,vl=v.t?new Date(v.t):null,last=pl&&vl?(pl>vl?u.last_seen:v.t):(u.last_seen||v.t||"");
+  const ip=(pl&&vl&&vl>pl?v.ip:u.last_ip)||u.last_ip||v.ip||"",dev=u.dev||v.dev||"",ua=d.ua||{},bo=[v.br||ua.br,v.os||ua.os].filter(Boolean).join(" · ");
+  return `<tr><td class="ltr">${E(u.username||"")}</td><td>${E(u.name||(d.user&&d.user.name)||"—")}</td><td class="ltr">${E(u.phone||(d.user&&d.user.phone)||"—")}</td><td>${dt(u.created_at)}</td><td>${last?dt(last):"—"}</td><td class="ltr">${E(ip||"—")}</td><td>${E(v.country?CN(v.country):"—")}</td><td>${E(DEV[dev]||dev||"—")}</td><td class="ltr">${E(bo||"—")}</td><td>${nf(NV[k]||0)}</td><td>${nf((d.fav||[]).length)}</td><td>${nf((d.cmp||[]).length)}</td>
+ <td><button class="btn s" data-ud="${E(u.id)}">جزئیات</button> <button class="btn s r" data-ux="${E(u.id)}">حذف</button></td></tr>`}).join("")||`<tr><td colspan="13" class="empty">کاربری ثبت‌نام نکرده</td></tr>`}</tbody></table></div>`;
  m.querySelector("#uq").onchange=e=>{Q.u=e.target.value;V.users(m);bindReload(m)};
  m.querySelectorAll("[data-ux]").forEach(b=>b.onclick=()=>ask("اطلاعات این کاربر حذف شود؟",async()=>{try{await DB.remove("profiles",b.dataset.ux);DATA.profiles=DATA.profiles.filter(u=>u.id!==b.dataset.ux);render()}catch(e){toast(e.message)}}));
  m.querySelectorAll("[data-ud]").forEach(b=>b.onclick=()=>{const u=DATA.profiles.find(x=>x.id===b.dataset.ud),d=u.data||{},us=d.user||{};
   openM(`<h3>کاربر ${E(u.username)}</h3><div class="fg"><div><small>نام</small><p>${E(u.name||us.name||"—")}</p></div><div><small>تلفن</small><p class="ltr">${E(u.phone||us.phone||"—")}</p></div><div><small>بودجه</small><p>${us.bud?eur(us.bud):"—"}</p></div><div><small>اهداف</small><p>${E((us.goals||[]).join("، ")||"—")}</p></div></div>
   <div><small>پروژه‌های لایک‌شده</small><p>${E((d.fav||[]).join("، ")||"—")}</p><small>در مقایسه</small><p>${E((d.cmp||[]).join("، ")||"—")}</p></div><button class="btn" data-close>بستن</button>`)})};
-V.leads=m=>{const f=Q.l||"";const rows=DATA.leads.filter(l=>!f||l.st===f);
- m.innerHTML=head("درخواست‌ها و سفارش‌ها",`<select id="lf2"><option value="">همه</option>${Object.entries(LST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`)+
- `<p style="color:var(--mut)">هر بار که بازدیدکننده روی دکمه‌های واتساپ سایت می‌زند، متن درخواستش اینجا ثبت می‌شود.</p>
+const LJ=t=>{try{const o=JSON.parse(t);return o&&typeof o==="object"?o:null}catch(e){return null}};
+const TST={new:"جدید",open:"در حال بررسی",done:"پاسخ داده شد",closed:"بسته شد"};
+V.leads=m=>{const f=Q.l||"",tab=Q.lt||"req";
+ const AI=DATA.leads.filter(l=>l.src==="aiq"),TK=DATA.leads.filter(l=>l.src==="ticket"),RQ=DATA.leads.filter(l=>l.src!=="aiq"&&l.src!=="ticket");
+ const nNew=a=>a.filter(l=>l.st==="new").length;
+ const tabs=`<div class="ltabs">${[["req","درخواست‌های کاربران",RQ],["tk","تیکت‌ها",TK],["ai","سؤال‌های دستیار AI",AI]].map(([k,t,arr])=>`<button data-lt="${k}" class="${tab===k?"on":""}">${t}<b>${nf(arr.length)}</b>${nNew(arr)&&k!=="ai"?`<em class="nw">${nf(nNew(arr))} جدید</em>`:""}</button>`).join("")}</div>`;
+ const del=l=>`<button class="btn s r" data-lx="${l.id}">حذف</button>`;
+ let body="";
+ if(tab==="ai"){const rows=AI;
+  body=`<p style="color:var(--mut)">هر سؤالی که بازدیدکننده‌ها از دستیار هوشمند سایت می‌پرسند، با پاسخی که گرفتند اینجا ثبت می‌شود.</p>
+ <div class="scroll"><table><thead><tr><th>زمان</th><th>سؤال و پاسخ</th><th>کاربر</th><th>IP</th><th>دستگاه</th><th></th></tr></thead><tbody>
+ ${rows.map(l=>{const o=LJ(l.text)||{q:l.text||""};return `<tr><td>${dt(l.t)}</td><td class="w"><div class="qa"><b>${E(o.q||"")}</b><span>${E(o.a||"")}</span></div></td><td class="ltr">${E(l.usr||"—")}</td><td class="ltr">${E(l.ip||"—")}</td><td>${E(DEV[l.dev]||l.dev||"—")}</td><td>${del(l)}</td></tr>`}).join("")||`<tr><td colspan="6" class="empty">هنوز سؤالی از دستیار پرسیده نشده</td></tr>`}</tbody></table></div>`}
+ else if(tab==="tk"){const rows=TK.filter(l=>!f||l.st===f);
+  body=`<p style="color:var(--mut)">تیکت‌هایی که بازدیدکننده‌ها از بخش «پشتیبانی و تیکت» سایت فرستاده‌اند. پاسخ را بنویسید و با دکمهٔ واتساپ برای همان شماره بفرستید.</p>
+ <div class="row" style="margin:0 0 12px"><select id="tkf"><option value="">همهٔ تیکت‌ها</option>${Object.entries(TST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+ ${rows.map(l=>{const o=LJ(l.text)||{msg:l.text||""};const ph=String(o.ph||"").replace(/[^\d+]/g,"");return `<div class="tk st-${E(l.st)}"><div class="row" style="justify-content:space-between"><h4>${E(o.sub||"تیکت")} ${o.tid?`<small class="ltr" style="color:var(--mut)">#${E(o.tid)}</small>`:""}</h4><select data-ls="${l.id}">${Object.entries(TST).map(([k,v])=>`<option value="${k}" ${l.st===k?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div class="meta"><span>${dt(l.t)}</span><span>${E(o.n||"بی‌نام")}</span><span class="ltr">${E(o.ph||"—")}</span>${o.p?`<span>پروژه: ${E(o.p)}</span>`:""}${l.usr?`<span class="ltr">@${E(l.usr)}</span>`:""}<span class="ltr">${E(l.ip||"")}</span><span>${E(DEV[l.dev]||l.dev||"")}</span></div>
+  <div class="msg">${E(o.msg||"")}</div>
+  <textarea data-ln="${l.id}" placeholder="پاسخ یا یادداشت شما…">${E(l.note||"")}</textarea>
+  <div class="row">${ph.replace(/\D/g,"").length>=8?`<button class="btn s g" data-wr="${l.id}">پاسخ در واتساپ</button>`:`<span style="color:var(--mut);font-size:13px">شماره‌ای برای پاسخ وارد نشده</span>`}${del(l)}</div></div>`}).join("")||`<p class="empty">تیکتی ثبت نشده</p>`}`}
+ else{const rows=RQ.filter(l=>!f||l.st===f);
+  body=`<div class="row" style="margin:0 0 12px"><select id="lf2"><option value="">همه</option>${Object.entries(LST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+ <p style="color:var(--mut)">هر بار که بازدیدکننده روی دکمه‌های واتساپ سایت می‌زند، متن درخواستش اینجا ثبت می‌شود.</p>
  <div class="scroll"><table><thead><tr><th>زمان</th><th>وضعیت</th><th>منبع</th><th>متن درخواست</th><th>کاربر</th><th>IP</th><th>دستگاه</th><th>یادداشت</th><th></th></tr></thead><tbody>
  ${rows.map(l=>`<tr><td>${dt(l.t)}</td><td><select data-ls="${l.id}">${Object.entries(LST).map(([k,v])=>`<option value="${k}" ${l.st===k?"selected":""}>${v}</option>`).join("")}</select></td>
- <td>${E({project:"صفحهٔ پروژه",ai:"دستیار هوشمند",site:"سایت"}[l.src]||l.src||"")}</td><td class="w">${E(l.text||"")}</td><td class="ltr">${E(l.usr||"—")}</td><td class="ltr">${E(l.ip||"—")}</td><td>${E(DEV[l.dev]||l.dev||"")}</td>
- <td><input data-ln="${l.id}" value="${E(l.note||"")}" placeholder="یادداشت…" style="min-width:160px"></td><td><button class="btn s r" data-lx="${l.id}">حذف</button></td></tr>`).join("")||`<tr><td colspan="9" class="empty">درخواستی ثبت نشده</td></tr>`}</tbody></table></div>`;
- const s=m.querySelector("#lf2");s.value=f;s.onchange=()=>{Q.l=s.value;V.leads(m);bindReload(m)};
+ <td>${E({project:"صفحهٔ پروژه",ai:"دستیار ← واتساپ",site:"سایت"}[l.src]||l.src||"")}</td><td class="w">${E(l.text||"")}</td><td class="ltr">${E(l.usr||"—")}</td><td class="ltr">${E(l.ip||"—")}</td><td>${E(DEV[l.dev]||l.dev||"—")}</td>
+ <td><input data-ln="${l.id}" value="${E(l.note||"")}" placeholder="یادداشت…" style="min-width:160px"></td><td>${del(l)}</td></tr>`).join("")||`<tr><td colspan="9" class="empty">درخواستی ثبت نشده</td></tr>`}</tbody></table></div>`}
+ m.innerHTML=head("درخواست‌ها، تیکت‌ها و سؤال‌ها")+tabs+body;
+ m.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{Q.lt=b.dataset.lt;Q.l="";V.leads(m);bindReload(m)});
+ const s=m.querySelector("#lf2")||m.querySelector("#tkf");if(s){s.value=f;s.onchange=()=>{Q.l=s.value;V.leads(m);bindReload(m)}}
  m.querySelectorAll("[data-ls]").forEach(x=>x.onchange=async()=>{const id=+x.dataset.ls||x.dataset.ls;try{await DB.update("leads",id,{st:x.value});const l=DATA.leads.find(l=>String(l.id)===String(id));l&&(l.st=x.value);toast("ذخیره شد ✓")}catch(e){toast(e.message)}});
- m.querySelectorAll("[data-ln]").forEach(x=>x.onchange=async()=>{const id=+x.dataset.ln||x.dataset.ln;try{await DB.update("leads",id,{note:x.value});const l=DATA.leads.find(l=>String(l.id)===String(id));l&&(l.note=x.value);toast("یادداشت ذخیره شد ✓")}catch(e){toast(e.message)}});
- m.querySelectorAll("[data-lx]").forEach(x=>x.onclick=()=>ask("این درخواست حذف شود؟",async()=>{const id=+x.dataset.lx||x.dataset.lx;await DB.remove("leads",id);DATA.leads=DATA.leads.filter(l=>String(l.id)!==String(id));render()}))};
+ m.querySelectorAll("[data-ln]").forEach(x=>x.onchange=async()=>{const id=+x.dataset.ln||x.dataset.ln;try{await DB.update("leads",id,{note:x.value});const l=DATA.leads.find(l=>String(l.id)===String(id));l&&(l.note=x.value);toast("ذخیره شد ✓")}catch(e){toast(e.message)}});
+ m.querySelectorAll("[data-wr]").forEach(x=>x.onclick=async()=>{const id=x.dataset.wr,l=DATA.leads.find(l=>String(l.id)===String(id));if(!l)return;const o=LJ(l.text)||{};const ta=m.querySelector(`[data-ln="${id}"]`),rep=(ta&&ta.value.trim())||"";
+  if(!rep){toast("اول متن پاسخ را بنویسید");ta&&ta.focus();return}
+  let ph=String(o.ph||"").replace(/[^\d]/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="98"+ph.slice(1);
+  const msg=`سلام ${o.n||""}،\nپاسخ تیکت شما${o.tid?" (#"+o.tid+")":""} از EuroTurk Capital:\n\n${rep}`;window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(msg),"_blank","noopener");
+  try{await DB.update("leads",isNaN(+id)?id:+id,{note:rep,st:"done"});l.note=rep;l.st="done";V.leads(m);bindReload(m)}catch(e){}});
+ m.querySelectorAll("[data-lx]").forEach(x=>x.onclick=()=>ask("این مورد حذف شود؟",async()=>{const id=+x.dataset.lx||x.dataset.lx;await DB.remove("leads",id);DATA.leads=DATA.leads.filter(l=>String(l.id)!==String(id));render()}))};
 V.comments=m=>{const rows=DATA.comments;
  m.innerHTML=head("نظرات")+`<p style="color:var(--mut)">نظرها فقط بعد از تأیید شما در بخش «نظرات مشتریان» سایت نمایش داده می‌شوند.</p>
  <div class="scroll"><table><thead><tr><th>زمان</th><th>وضعیت</th><th>نام</th><th>متن</th><th>پروژه</th><th>IP</th><th></th></tr></thead><tbody>
