@@ -264,6 +264,18 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 @keyframes swapR{0%{opacity:0;transform:translateX(-30px) scale(.98);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
 /* support */
+.rev figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rvav.sm{width:34px;height:34px;font-size:15px}
+.rvwho{display:grid;line-height:1.4}.rvwho small{color:var(--mut);font-size:12px}
+.rvp{margin-inline-start:auto;font-size:12px;background:var(--alt);border-radius:8px;padding:2px 8px}
+.rvid{color:var(--gr)!important;font-size:12px}
+[dir=rtl] .rvwho small,[dir=rtl] .rvid{text-align:right}
+.rvdn{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);cursor:text}
+.rvdn:focus-within{border-color:var(--gr);box-shadow:0 0 0 4px color-mix(in srgb,var(--gr) 16%,transparent)}
+.rvav{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#0b1f4b;background:linear-gradient(135deg,#f3d98b,#c9a24a);box-shadow:0 4px 12px rgba(201,162,74,.4)}
+.rvl{display:grid;flex:1;min-width:0}.rvl small{color:var(--mut);font-size:12px;font-weight:700}
+.rvdn input{border:0!important;background:transparent!important;padding:0!important;min-height:0!important;font:inherit;font-weight:800;font-size:15.5px;color:var(--ink);outline:none;box-shadow:none!important;width:100%}
+.rvpen{color:var(--mut);font-size:15px}
 .mechip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:12px;padding:9px 12px;font-size:13.5px;background:color-mix(in srgb,var(--gr) 10%,transparent);border:1px solid color-mix(in srgb,var(--gr) 35%,transparent);color:var(--ink)}
 .gform .mechip{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 .gform label[hidden],.revf [hidden]{display:none!important}
@@ -860,10 +872,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797122000"></script>
-<script src="js/cfg.js?v=1797122000"></script>
-<script src="js/db.js?v=1797122000"></script>
-<script src="js/sec.js?v=1797122000"></script>
+<script src="data/projects.js?v=1797124000"></script>
+<script src="js/cfg.js?v=1797124000"></script>
+<script src="js/db.js?v=1797124000"></script>
+<script src="js/sec.js?v=1797124000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -906,6 +918,7 @@ const intro=x=>{if(!USER||!USER.name)return x;const n=USER.name.trim(),fa=/[\u06
  const head=fa?`سلام، ${n} هستم${tag}.`:`Hi, this is ${n}${tag}.`;
  return head+"\n"+x.replace(/^سلام،?\s*/,"").replace(/^Hi,?\s*/i,"")};
 const UN=()=>USER&&USER.name?USER.name.trim():"",UP=()=>USER&&USER.phone?USER.phone.trim():"";
+const SU=()=>{try{return localStorage.getItem("etc_sess")||""}catch(e){return""}};
 const meChip=()=>UN()?`<div class="mechip"><span>👤</span>${F(`ارسال به نام <b>${esc(UN())}</b>`,`Sending as <b>${esc(UN())}</b>`)}${(()=>{let u="";try{u=localStorage.getItem("etc_sess")||""}catch(e){}return u?` · <span class="ltr">@${esc(u)}</span>`:""})()}</div>`:"";
 const waLink=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent(intro(x));
 const tx=o=>o==null?"":(typeof o==="string"?o:o[L]);
@@ -1569,11 +1582,12 @@ document.getElementById("lang").onclick=()=>{const nx=L==="fa"?"en":"fa";const d
 let REV=[];
 function reviews(){const el=document.querySelector("#reviews .w");if(!el)return;
  el.innerHTML=`<span class="flag" style="color:var(--gr)">${F("نظرات مشتریان","Client reviews")}</span><h2>${F("نظر شما برای ما مهم است","Your opinion matters to us")}</h2>
- <div class="revl">${REV.length?REV.map(r=>`<figure class="rev"><blockquote>${ESC(r.text)}</blockquote><figcaption>${ESC(r.name||F("مشتری","Client"))}${r.project?` · ${ESC(r.project)}`:""}</figcaption></figure>`).join(""):`<p class="sub">${F("هنوز نظری منتشر نشده است. اولین نفر باشید.","No reviews published yet. Be the first.")}</p>`}</div>
- <form class="revf" id="revF">${meChip()}<input id="rvN" maxlength="60" placeholder="${F("نام شما","Your name")}" autocomplete="name" value="${esc(UN())}" ${UN()?"hidden":""}><textarea id="rvT" maxlength="1000" rows="3" placeholder="${F("تجربه یا نظرتان را بنویسید…","Write your experience or opinion…")}" required></textarea>
+ <div class="revl">${REV.length?REV.map(r=>`<figure class="rev"><blockquote>${ESC(r.text)}</blockquote><figcaption>${(()=>{const m=String(r.name||"").match(/^(.*?)\s*@([A-Za-z0-9._]{3,20})$/);const nm=m?m[1]:(r.name||F("مشتری","Client"));return `<span class="rvav sm">${ESC(String(nm).trim().charAt(0)||"★")}</span><span class="rvwho"><b>${ESC(nm)}</b>${m?`<small class="ltr">@${ESC(m[2])}</small>`:""}</span>`})()}${r.project?`<span class="rvp">${ESC(r.project)}</span>`:""}</figcaption></figure>`).join(""):`<p class="sub">${F("هنوز نظری منتشر نشده است. اولین نفر باشید.","No reviews published yet. Be the first.")}</p>`}</div>
+ <form class="revf" id="revF">${UN()?`<label class="rvdn"><span class="rvav">${esc(UN().charAt(0))}</span><span class="rvl"><small>${F("نام نمایشی شما","Your display name")}</small><input id="rvN" maxlength="40" value="${esc(UN())}" autocomplete="name" aria-label="${F("نام نمایشی شما","Your display name")}">${SU()?`<small class="ltr rvid">@${esc(SU())}</small>`:""}</span><span class="rvpen" aria-hidden="true">✎</span></label>`:`<input id="rvN" maxlength="60" placeholder="${F("نام شما","Your name")}" autocomplete="name">`}<textarea id="rvT" maxlength="1000" rows="3" placeholder="${F("تجربه یا نظرتان را بنویسید…","Write your experience or opinion…")}" required></textarea>
  <button class="btn" type="submit">${F("ارسال نظر","Send review")}</button><small>${F("نظرها پس از تأیید مدیر سایت نمایش داده می‌شوند.","Reviews appear after the site admin approves them.")}</small></form>`;
  document.getElementById("revF").onsubmit=async e=>{e.preventDefault();const n=document.getElementById("rvN").value.trim(),x=document.getElementById("rvT").value.trim();if(x.length<3)return;
-  try{await ETCDB.addComment({name:n,text:x,project:CURP||""});e.target.reset();toast(F("نظر شما ثبت شد و پس از تأیید منتشر می‌شود ✓","Thanks! Your review will appear after approval ✓"))}catch(er){toast(F("ارسال نشد، دوباره امتحان کنید.","Couldn't send, please try again."))}}}
+  const nm=(n.replace(/@/g,"").trim()||(UN()||"")).slice(0,38),su=UN()?SU():"";
+  try{await ETCDB.addComment({name:su?(nm+" @"+su).slice(0,60):nm,text:x,project:CURP||""});document.getElementById("rvT").value="";toast(F("نظر شما ثبت شد و پس از تأیید منتشر می‌شود ✓","Thanks! Your review will appear after approval ✓"))}catch(er){toast(F("ارسال نشد، دوباره امتحان کنید.","Couldn't send, please try again."))}}}
 function annBar(){let b=document.getElementById("ann");const a=SITE.ann&&SITE.ann[L];if(!a){b&&b.remove();return}
  if(!b){b=document.createElement("div");b.id="ann";b.className="ann";document.body.insertBefore(b,document.body.firstChild.nextSibling)}b.textContent=a}
 (function(){if(Array.isArray(SITE.hero)){const sl=document.querySelectorAll("#slides>div");SITE.hero.forEach((u,i)=>{if(u&&sl[i]&&/^(https?:|data:|img\/)/.test(u))sl[i].style.backgroundImage=`url("${u.replace(/"/g,"%22")}")`})}})();
@@ -1709,6 +1723,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797122000"></script>
+<script src="js/edit.js?v=1797124000"></script>
 </body>
 </html>
