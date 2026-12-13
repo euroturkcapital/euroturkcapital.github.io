@@ -335,7 +335,7 @@ footer .disc{grid-column:1/-1;font-size:13px;border-top:1px solid rgba(255,255,2
 .wlc.out .wlc-bg{animation:fadeOut .45s both}.wlc.out .wlc-c{animation:wlcOut .45s cubic-bezier(.7,0,.84,0) both}
 @keyframes wlcOut{to{opacity:0;transform:translateY(-30px) scale(.9);filter:blur(6px)}}
 @media(prefers-reduced-motion:reduce){.wlc *,.wlc-c::before,.wlc-c::after{animation:none!important}}
-.hello{position:relative}
+.hello{position:relative}.gnudge{display:block;margin-top:8px;border:1px dashed var(--gr);background:color-mix(in srgb,var(--gr) 8%,transparent);color:var(--gr);border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:start}
 .aoutT{position:absolute;top:0;inset-inline-end:0;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:#d33;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .drwp .btn.aoutB{background:transparent;color:var(--ink);border:1px solid var(--line)}
 
@@ -872,10 +872,10 @@ body.cmp-in .ctray{opacity:0;pointer-events:none;transform:translateY(20px)}.ctr
 
 <div class="pm" id="pm" hidden><div class="pmbg" data-pmclose></div><div class="pmp" role="dialog" aria-modal="true" aria-labelledby="pmT"><button class="pmx" data-pmclose aria-label="close">✕</button><div id="pmC" style="display:contents"></div></div></div>
 <div class="ctray" id="ctray" hidden></div>
-<script src="data/projects.js?v=1797124000"></script>
-<script src="js/cfg.js?v=1797124000"></script>
-<script src="js/db.js?v=1797124000"></script>
-<script src="js/sec.js?v=1797124000"></script>
+<script src="data/projects.js?v=1797125000"></script>
+<script src="js/cfg.js?v=1797125000"></script>
+<script src="js/db.js?v=1797125000"></script>
+<script src="js/sec.js?v=1797125000"></script>
 <script>
 {
 const KV=window.ETCDB?ETCDB.kvCache():{};const SITE=KV.site||{};const ESC=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -918,6 +918,7 @@ const intro=x=>{if(!USER||!USER.name)return x;const n=USER.name.trim(),fa=/[\u06
  const head=fa?`سلام، ${n} هستم${tag}.`:`Hi, this is ${n}${tag}.`;
  return head+"\n"+x.replace(/^سلام،?\s*/,"").replace(/^Hi,?\s*/i,"")};
 const UN=()=>USER&&USER.name?USER.name.trim():"",UP=()=>USER&&USER.phone?USER.phone.trim():"";
+const TTL=(n,g)=>{n=String(n||"").trim();if(L!=="fa")return (g==="m"?"Mr. ":g==="f"?"Ms. ":"")+n;return g==="m"?"جناب آقای "+n:g==="f"?"سرکار خانم "+n:n};
 const SU=()=>{try{return localStorage.getItem("etc_sess")||""}catch(e){return""}};
 const meChip=()=>UN()?`<div class="mechip"><span>👤</span>${F(`ارسال به نام <b>${esc(UN())}</b>`,`Sending as <b>${esc(UN())}</b>`)}${(()=>{let u="";try{u=localStorage.getItem("etc_sess")||""}catch(e){}return u?` · <span class="ltr">@${esc(u)}</span>`:""})()}</div>`:"";
 const waLink=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent(intro(x));
@@ -1501,6 +1502,7 @@ function form(u){const d=u||{name:"",phone:"",ctry:"both",goals:["res"],bud:4000
  ${u?`<div class="uname ltr">@${esc(ACC.sess())}</div>`:`<label>${F("نام کاربری (انگلیسی، ۳ تا ۲۰ حرف)","Username (3–20 letters/numbers)")}<input id="uU" class="ltr" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
  <label>${F("رمز عبور (حداقل ۶ کاراکتر)","Password (min 6 characters)")}<span class="pw"><input id="uPw" type="password" class="ltr" autocomplete="new-password"><button type="button" class="eye" data-eye="uPw" aria-label="show">👁</button></span></label>`}
  <label>${F("نام و نام خانوادگی","Full name")}<input id="uN" value="${esc(d.name)}" autocomplete="name" required></label>
+ <label>${F("جنسیت","Gender")}${u?` <small style="color:var(--mut);font-weight:400">${F("(اختیاری)","(optional)")}</small>`:""}</label><div class="chips sx" id="uSx" role="radiogroup">${[["m","آقا","Male"],["f","خانم","Female"]].map(g=>`<button type="button" class="chip ${d.g===g[0]?"on":""}" data-v="${g[0]}" role="radio" aria-checked="${d.g===g[0]}">${L==="fa"?g[1]:g[2]}</button>`).join("")}</div>
  <label>${F("شمارهٔ واتساپ","WhatsApp number")}<input id="uP" type="tel" class="ltr" value="${esc(d.phone)}" placeholder="+98 912 …" autocomplete="tel"></label>
  <label>${F("هدف شما (چند گزینه)","Your goals (pick any)")}</label><div class="chips" id="uG">${GOALS.map(g=>`<button class="chip ${(d.goals||[]).includes(g[0])?"on":""}" data-v="${g[0]}">${g[1][L==="fa"?0:1]}</button>`).join("")}</div>
  <label>${F("بودجه","Budget")}<select id="uB">${BUD.map(b=>`<option value="${b[0]}" ${+d.bud===b[0]?"selected":""}>${b[1][L==="fa"?0:1]}</option>`).join("")}</select></label>
@@ -1534,7 +1536,8 @@ function bindForm(){
  const G=document.getElementById("uG");
  G.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;DRAFT.goals=DRAFT.goals.includes(v)?DRAFT.goals.filter(x=>x!==v):[...DRAFT.goals,v];b.classList.toggle("on")};
  document.getElementById("uS").onclick=async()=>{const n=document.getElementById("uN").value.trim();
-  const isNew=!USER;let un=ACC.sess();
+  const isNew=!USER;let un=ACC.sess();const gsel=document.querySelector("#uSx .chip.on"),gv=gsel?gsel.dataset.v:"";
+  if(isNew&&!gv){aerr(F("لطفاً جنسیت را انتخاب کنید.","Please choose your gender."));return}
   if(isNew){un=document.getElementById("uU").value.trim().toLowerCase();const pw=document.getElementById("uPw").value;
    if(/^(admin|administrator|root|support|etc|euroturk|euroturkcapital|anliayda52|modir|owner)/.test(un)){aerr(F("این نام کاربری رزرو شده است.","That username is reserved."));return}
    if(!UNRE.test(un)){aerr(F("نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد، نقطه یا _ باشد.","Username must be 3–20 letters, numbers, dots or _."));return}
@@ -1548,9 +1551,10 @@ function bindForm(){
     const a=ACC.all();a[un]={cloud:1,created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}else{
    const s=window.ETCSEC?ETCSEC.salt():Math.random().toString(36).slice(2)+Date.now().toString(36),a=ACC.all();a[un]={s,it:310000,h:await phash(pw,s,310000),created:new Date().toISOString().slice(0,10)};ACC.put(a);ACC.setSess(un)}}
   else if(n.length<2){aerr(F("نام خود را بنویسید.","Please enter your name."));return}
-  USER={...DRAFT,name:n,phone:document.getElementById("uP").value.trim(),bud:+document.getElementById("uB").value,since:USER?.since||new Date().toISOString().slice(0,10)};
+  USER={...DRAFT,name:n,g:gv||(USER&&USER.g)||"",phone:document.getElementById("uP").value.trim(),bud:+document.getElementById("uB").value,since:USER?.since||new Date().toISOString().slice(0,10)};
   try{localStorage.setItem("etc_user",JSON.stringify(USER))}catch(e){}syncAcct();if(isNew){CAT="foru";setTimeout(()=>welcome("new"),450)}AT="sug";apply();if(isNew)closeAcct()};
  {const o=document.getElementById("uO");if(o)o.onclick=logout}
+ document.querySelectorAll("#uSx .chip").forEach(b=>b.onclick=e=>{e.preventDefault();document.querySelectorAll("#uSx .chip").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
  const x=document.getElementById("uX");if(x)x.onclick=()=>{window.ETCDB&&ETCDB.userDelete();const u=ACC.sess(),a=ACC.all();delete a[u];ACC.put(a);ACC.setSess("");USER=null;FAV=[];sel=[];try{["etc_user","etc_fav","etc_cmp"].forEach(k=>localStorage.removeItem(k))}catch(e){}CAT="all";AMODE="up";apply()}}
 function mini(p,kind){return `<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)}</small></div><button data-${kind}="${p.id}" aria-label="remove">✕</button></div>`}
 function acct(){const el=document.getElementById("drwC");
@@ -1562,7 +1566,7 @@ function acct(){const el=document.getElementById("drwC");
     :(sug.length?sug.map(p=>`<div class="mini">${p.img?`<img src="${p.img}" alt="">`:"<span></span>"}<div><b>${esc(tx(p.name))}</b><small>${p.code} · ${money(p.min,p.cur)} · ${F("امتیاز تناسب","match")} ${nf(score(p))}/۸</small></div><a href="#greece" data-close>›</a></div>`).join(""):`<p class="note">${F("فعلاً پروژه‌ای با علایق شما جور نیست. بودجه یا کشور را تغییر دهید.","No project matches your interests yet. Try another budget or country.")}</p>`);
  const msg=F(`مشخصات من:\nهدف: ${goalsT}\nبودجه: ${BUD.find(b=>b[0]===+USER.bud)[1][0]}\nلایک‌شده‌ها: ${liked.map(p=>p.code).join("، ")||"-"}`,`My profile:\nGoals: ${goalsT}\nBudget: ${BUD.find(b=>b[0]===+USER.bud)[1][1]}\nLiked: ${liked.map(p=>p.code).join(", ")||"-"}`);
  el.innerHTML=`<h3 id="drwT">${F("حساب من","My account")}</h3>
- <div class="hello"><button class="aoutT" id="aOut2" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>${F("خروج","Sign out")}</button><b>${esc(USER.name)}</b> <small class="ltr">@${esc(ACC.sess())}</small><br><small class="ltr">${esc(USER.phone||"")}</small><br><small>${esc(goalsT)} · ${BUD.find(b=>b[0]===+USER.bud)[1][L==="fa"?0:1]}</small></div>
+ <div class="hello"><button class="aoutT" id="aOut2" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>${F("خروج","Sign out")}</button><b>${esc(USER.name)}</b> <small class="ltr">@${esc(ACC.sess())}</small><br><small class="ltr">${esc(USER.phone||"")}</small><br><small>${esc(goalsT)} · ${BUD.find(b=>b[0]===+USER.bud)[1][L==="fa"?0:1]}</small>${USER.g?"":`<button type="button" class="gnudge" data-at="edit">${F("جنسیت خود را مشخص کنید تا پیام‌ها را محترمانه‌تر خطابتان کنیم ←","Add your gender so we can address you properly →")}</button>`}</div>
  <div class="ptab2"><button data-at="sug" class="${AT==="sug"?"on":""}">${F("برای شما","For you")} (${nf(sug.length)})</button><button data-at="fav" class="${AT==="fav"?"on":""}">♥ ${nf(liked.length)}</button><button data-at="edit">${F("ویرایش","Edit")}</button></div>
  ${body}
  ${liked.length>1?`<button class="btn" id="aCmp">${F("مقایسهٔ لایک‌شده‌ها","Compare liked projects")}</button>`:""}
@@ -1629,7 +1633,7 @@ function support(){const el=document.querySelector("#support .w");if(!el)return;
   if(msg.length<5){er.textContent=F("لطفاً متن پیام را بنویسید.","Please write your message.");return}
   er.textContent="";const b=document.getElementById("tkB");b.disabled=true;b.textContent=F("در حال ارسال…","Sending…");
   const sub=TSUB.find(s=>s[0]===sS.value),tid=Date.now().toString(36).slice(-4).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
-  const o={tid,n:n.slice(0,60),ph:fa2en(ph).slice(0,30),sub:sub[1],p:sS.value==="proj"?document.getElementById("tkC").value.trim().slice(0,12):"",msg:msg.slice(0,650)};
+  const o={tid,g:(USER&&USER.g)||"",n:n.slice(0,60),ph:fa2en(ph).slice(0,30),sub:sub[1],p:sS.value==="proj"?document.getElementById("tkC").value.trim().slice(0,12):"",msg:msg.slice(0,650)};
   let u="";try{u=localStorage.getItem("etc_sess")||""}catch(x){}
   try{await ETCDB.addLead({src:"ticket",vid:window.ETCVID||"",dev:window.ETCDEV||"",usr:u,text:JSON.stringify(o)});
    try{mine.push({tid,sub:L==="fa"?sub[1]:sub[2],t:Date.now()});localStorage.setItem("etc_tk",JSON.stringify(mine.slice(-10)))}catch(x){}
@@ -1639,7 +1643,7 @@ function support(){const el=document.querySelector("#support .w");if(!el)return;
 function welcome(kind){document.querySelectorAll(".wlc").forEach(x=>x.remove());
  const hr=new Date().getHours(),fa=L==="fa";
  const greet=hr<5?F("شب بخیر","Good evening"):hr<12?F("صبح بخیر","Good morning"):hr<17?F("ظهر بخیر","Good afternoon"):hr<20?F("عصر بخیر","Good evening"):F("شب بخیر","Good evening");
- const adm=kind==="admin",nm=adm?(admName()||F("مدیر عزیز","Admin")):(USER&&USER.name?USER.name.split(" ")[0]:"");
+ const adm=kind==="admin",nm=adm?(admName()||F("مدیر عزیز","Admin")):(USER&&USER.name?(USER.g?TTL(USER.name,USER.g):USER.name.split(" ")[0]):"");
  const fv=(FAV||[]).length,sg=USER?P.filter(p=>typeof score==="function"&&score(p)>=5).length:0;
  const title=kind==="new"?F(`خوش آمدید ${nm}!`,`Welcome, ${nm}!`):`${greet}${nm?F("، ",", ")+nm:""}!`;
  const sub=adm?F("به پنل مدیریت EuroTurk Capital خوش آمدید. همه‌چیز آماده است؛ از اینجا سایت را مدیریت و ویرایش کنید.","Welcome to the EuroTurk Capital admin. Everything is ready: manage and edit the site from here.")
@@ -1723,6 +1727,6 @@ apply();route(true);
  else if(ios)setTimeout(()=>show(fa()?"<b>نصب اپلیکیشن روی آیفون</b><small>این صفحه را در Safari باز کنید و از دکمهٔ اشتراک‌گذاری «Add to Home Screen» را بزنید.</small>":"<b>Install on iPhone</b><small>Open this page in Safari, then Share → Add to Home Screen.</small>",false),6000);
 })();
 </script>
-<script src="js/edit.js?v=1797124000"></script>
+<script src="js/edit.js?v=1797125000"></script>
 </body>
 </html>
