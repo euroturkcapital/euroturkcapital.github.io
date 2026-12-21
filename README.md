@@ -1,1 +1,0 @@
-# euroturkcapital.github.io
